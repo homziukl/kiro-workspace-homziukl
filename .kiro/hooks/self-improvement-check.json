@@ -1,0 +1,12 @@
+{
+  "name": "Self-Improvement Check",
+  "version": "1.0.0",
+  "description": "Po zakończeniu sesji agenta sprawdza czy odkryto nowe wzorce do zapisania w knowledge/lessons.md",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Session is ending. Before closing: 1) Were any new patterns discovered during this session? If yes, append them to .kiro/knowledge/lessons.md. 2) Update .kiro/knowledge/session-context.md with current project state, active TODOs, and next steps. 3) If any steering rules were violated or missing, note them for future improvement. Keep updates concise."
+  }
+}

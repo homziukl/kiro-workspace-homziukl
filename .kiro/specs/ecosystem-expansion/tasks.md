@@ -1,0 +1,1330 @@
+# Plan Implementacji: Ecosystem Expansion
+
+## Przegląd
+
+Rozszerzenie ekosystemu Kiro Power Agent o 12 nowych agentów, ~150 nowych skills, 8 nowych hooks, ~50 nowych komend manualnych, 8 cognitive personas i rozbudowaną bazę wiedzy. Wszystkie deliverables to pliki konfiguracyjne/dokumentacyjne (YAML, SKILL.md, JSON, Markdown) w katalogu `.kiro/`. Zadania zorganizowane domenowo — każde zadanie tworzy wszystkie powiązane komponenty (agent + skills + steering + hooks) razem, umożliwiając inkrementalną dostawę.
+
+Język testów property-based: Python (Hypothesis) — zgodnie z design.md.
+
+## Zadania
+
+- [x] 1. Fundament — pliki integracyjne i struktura knowledge base
+  - [x] 1.1 Utworzenie struktury katalogów knowledge base
+    - Utwórz katalogi: `.kiro/knowledge/templates/`, `.kiro/knowledge/checklists/`, `.kiro/knowledge/references/`
+    - Upewnij się że `.kiro/knowledge/lessons.md` i `.kiro/knowledge/session-context.md` istnieją
+    - _Wymagania: 22.1, 22.2, 22.3_
+  - [x] 1.2 Przygotowanie pliku `index.md` do rozszerzenia
+    - Dodaj nowe sekcje w `index.md` dla każdej nowej domeny (AI/ML, Amazon Mgmt, Kaizen, PM, itd.)
+    - Przygotuj placeholder'y dla wszystkich nowych komponentów
+    - _Wymagania: 13.2_
+  - [x] 1.3 Przygotowanie `rules-common.md` do rozszerzenia
+    - Dodaj nowych agentów do sekcji Agent Delegation: ml-engineer, ai-architect, operations-analyst, amazon-leadership-advisor, rust-reviewer, frontend-specialist, sre-engineer, legal-advisor, financial-analyst, project-manager, kaizen-specialist, guided-mentor
+    - _Wymagania: 1.13, 13.4_
+  - [x] 1.4 Przygotowanie `skill-activation-map.md` do rozszerzenia
+    - Dodaj nowe mapowania file pattern → skill dla wszystkich nowych domen (Rust, Kotlin, ML, K8s, itd.)
+    - Dodaj nowe Context-Based Activation entries
+    - _Wymagania: 2.12, 3.8, 8.8, 13.1_
+
+- [x] 2. Domena: Języki programowania
+  - [x] 2.1 Utwórz agenta `rust-reviewer`
+    - Plik: `.kiro/agents/rust-reviewer.yaml` z polami: name, description, tools, system_prompt
+    - system_prompt referencjonuje skills: rust-patterns, rust-testing
+    - Delegation triggers: `*.rs`, `Cargo.toml`
+    - _Wymagania: 1.5, 1.13, 1.14_
+  - [x] 2.2 Utwórz skill `rust-patterns`
+    - Plik: `.kiro/skills/rust-patterns/SKILL.md` w formacie agentskills.io
+    - Frontmatter: name, version 1.0.0, description, tags
+    - 4 sekcje: Kiedy używać, Instrukcje (ownership, borrowing, lifetimes, Result/Option, async/Tokio, macros), Przykłady, Anty-wzorce
+    - _Wymagania: 2.1, 2.11_
+  - [x] 2.3 Utwórz skill `rust-testing`
+    - Plik: `.kiro/skills/rust-testing/SKILL.md`
+    - Treść: unit tests, integration tests, proptest, fuzzing, benchmarks
+    - _Wymagania: 2.2, 2.11_
+  - [x] 2.4 Utwórz skill `kotlin-patterns`
+    - Plik: `.kiro/skills/kotlin-patterns/SKILL.md`
+    - Treść: coroutines, sealed classes, data classes, extension functions, KMP
+    - _Wymagania: 2.3, 2.11_
+  - [x] 2.5 Utwórz skill `ruby-rails-patterns`
+    - Plik: `.kiro/skills/ruby-rails-patterns/SKILL.md`
+    - Treść: Rails conventions, ActiveRecord, RSpec, background jobs, API-only
+    - _Wymagania: 2.4, 2.11_
+  - [x] 2.6 Utwórz skill `flutter-dart-patterns`
+    - Plik: `.kiro/skills/flutter-dart-patterns/SKILL.md`
+    - Treść: widget composition, Riverpod/Bloc, platform channels, Dart 3
+    - _Wymagania: 2.5, 2.11_
+  - [x] 2.7 Utwórz skill `graphql-patterns`
+    - Plik: `.kiro/skills/graphql-patterns/SKILL.md`
+    - Treść: schema design, resolvers, subscriptions, federation, caching, N+1
+    - _Wymagania: 2.6, 2.11_
+  - [x] 2.8 Utwórz skill `grpc-patterns`
+    - Plik: `.kiro/skills/grpc-patterns/SKILL.md`
+    - Treść: protobuf, streaming, interceptors, load balancing
+    - _Wymagania: 2.7, 2.11_
+  - [x] 2.9 Utwórz skill `wasm-patterns`
+    - Plik: `.kiro/skills/wasm-patterns/SKILL.md`
+    - Treść: WebAssembly z Rust/C++/Go, WASI, component model, browser integration
+    - _Wymagania: 2.8, 2.11_
+  - [x] 2.10 Utwórz skill `svelte-patterns`
+    - Plik: `.kiro/skills/svelte-patterns/SKILL.md`
+    - Treść: SvelteKit, reactivity, stores, SSR, form actions
+    - _Wymagania: 2.9, 2.11_
+  - [x] 2.11 Utwórz skill `elixir-phoenix-patterns`
+    - Plik: `.kiro/skills/elixir-phoenix-patterns/SKILL.md`
+    - Treść: OTP, GenServer, LiveView, Ecto, distributed systems
+    - _Wymagania: 2.10, 2.11_
+  - [x] 2.12 Utwórz auto-loading steering files dla nowych języków
+    - `rust-patterns.md` (inclusion: auto, globs: `*.rs, Cargo.toml`)
+    - `kotlin-patterns.md` (inclusion: auto, globs: `*.kt, *.kts`)
+    - Każdy z poprawnym YAML frontmatter
+    - _Wymagania: 11.1, 11.18_
+  - [x] 2.13 Zaktualizuj `skill-activation-map.md` o nowe języki
+    - Dodaj: `*.rs`, `Cargo.toml` → rust-patterns, rust-testing
+    - Dodaj: `*.kt`, `*.kts` → kotlin-patterns
+    - Dodaj: `*.rb`, `Gemfile` → ruby-rails-patterns
+    - Dodaj: `*.dart`, `pubspec.yaml` → flutter-dart-patterns
+    - Dodaj: `*.graphql`, `*.gql` → graphql-patterns
+    - Dodaj: `*.proto` → grpc-patterns
+    - Dodaj: `*.wasm`, `*.wat` → wasm-patterns
+    - Dodaj: `*.svelte` → svelte-patterns
+    - Dodaj: `*.ex`, `*.exs`, `mix.exs` → elixir-phoenix-patterns
+    - _Wymagania: 2.12, 13.1_
+
+- [x] 3. Checkpoint — Weryfikacja domeny języków programowania
+  - Upewnij się że wszystkie 10 nowych skills językowych mają kompletne SKILL.md (4 sekcje, frontmatter)
+  - Sprawdź że rust-reviewer agent referencjonuje istniejące skills
+  - Sprawdź wpisy w skill-activation-map.md, index.md, rules-common.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 4. Domena: AI/ML
+  - [x] 4.1 Utwórz agenta `ml-engineer`
+    - Plik: `.kiro/agents/ml-engineer.yaml`
+    - system_prompt referencjonuje: ml-pipeline, llm-integration, rag-patterns, fine-tuning-guide, mlops-patterns
+    - Delegation triggers: `*.ipynb`, `model/**`, `ml/**`, pytania o ML/AI
+    - _Wymagania: 1.1, 1.13, 1.14_
+  - [x] 4.2 Utwórz agenta `ai-architect`
+    - Plik: `.kiro/agents/ai-architect.yaml`
+    - system_prompt referencjonuje: llm-integration, rag-patterns, ai-agent-builder, prompt-optimization
+    - Delegation triggers: architektura AI, LLM design
+    - _Wymagania: 1.2, 1.13, 1.14_
+  - [x] 4.3 Utwórz skill `ml-pipeline`
+    - Plik: `.kiro/skills/ml-pipeline/SKILL.md`
+    - Treść: data preprocessing, feature engineering, model training, hyperparameter tuning, evaluation metrics
+    - _Wymagania: 3.1_
+  - [x] 4.4 Utwórz skill `llm-integration`
+    - Plik: `.kiro/skills/llm-integration/SKILL.md`
+    - Treść: API integration (OpenAI, Anthropic, Bedrock), token management, streaming, function calling, structured output
+    - _Wymagania: 3.2_
+  - [x] 4.5 Utwórz skill `rag-patterns`
+    - Plik: `.kiro/skills/rag-patterns/SKILL.md`
+    - Treść: chunking, embeddings, vector DBs (Pinecone, Weaviate, pgvector), retrieval optimization, reranking
+    - _Wymagania: 3.3_
+  - [x] 4.6 Utwórz skill `fine-tuning-guide`
+    - Plik: `.kiro/skills/fine-tuning-guide/SKILL.md`
+    - Treść: LoRA, QLoRA, dataset preparation, evaluation, deployment
+    - _Wymagania: 3.4_
+  - [x] 4.7 Utwórz skill `mlops-patterns`
+    - Plik: `.kiro/skills/mlops-patterns/SKILL.md`
+    - Treść: MLflow, W&B, A/B testing modeli, drift monitoring, CI/CD for ML
+    - _Wymagania: 3.5_
+  - [x] 4.8 Utwórz skill `prompt-optimization`
+    - Plik: `.kiro/skills/prompt-optimization/SKILL.md`
+    - Treść: chain-of-thought, few-shot, prompt chaining, evaluation frameworks, automated testing
+    - _Wymagania: 3.6_
+  - [x] 4.9 Utwórz skill `ai-agent-builder`
+    - Plik: `.kiro/skills/ai-agent-builder/SKILL.md`
+    - Treść: multi-agent architectures, tool use, memory systems, planning algorithms, evaluation
+    - _Wymagania: 3.7_
+  - [x] 4.10 Utwórz auto-loading steering file `ml-development.md`
+    - inclusion: auto, globs: `*.ipynb, model/**, ml/**`
+    - Treść: ML development best practices, notebook conventions, experiment tracking
+    - _Wymagania: 11.1, 11.18_
+  - [x] 4.11 Utwórz manual steering file `#ml-pipeline`
+    - inclusion: manual, opis workflow ML pipeline
+    - _Wymagania: 11.2_
+  - [x] 4.12 Zaktualizuj `skill-activation-map.md` o AI/ML
+    - Dodaj: `*.ipynb`, `model/**`, `ml/**` → ml-pipeline, llm-integration, rag-patterns, mlops-patterns
+    - Dodaj Context-Based: AI/ML questions → ml-pipeline, llm-integration, ai-agent-builder
+    - _Wymagania: 3.8, 13.1_
+
+- [x] 5. Domena: Amazon Management (L4-L8+)
+  - [x] 5.1 Utwórz agenta `amazon-leadership-advisor`
+    - Plik: `.kiro/agents/amazon-leadership-advisor.yaml`
+    - system_prompt referencjonuje: wbr-narrative-writer, prfaq-generator, amazon-6-pager, people-management, amazon-leadership-principles, lp-story-writer, amazon-operating-cadence, input-output-metrics, metrics-deck-builder
+    - Adaptacja coaching style per Leadership_Level (L4-L8+)
+    - _Wymagania: 1.4, 4.11, 52.5, 53.6_
+  - [x] 5.2 Utwórz skill `wbr-narrative-writer`
+    - Plik: `.kiro/skills/wbr-narrative-writer/SKILL.md`
+    - Treść: WBR narrative format, metric commentary, root cause analysis, action items
+    - _Wymagania: 4.1_
+  - [x] 5.3 Utwórz skill `prfaq-generator`
+    - Plik: `.kiro/skills/prfaq-generator/SKILL.md`
+    - Treść: Press Release format, FAQ, Working Backwards, customer obsession framing
+    - _Wymagania: 4.2_
+  - [x] 5.4 Utwórz skill `amazon-6-pager`
+    - Plik: `.kiro/skills/amazon-6-pager/SKILL.md`
+    - Treść: 6-page narrative memo, appendix, data-driven argumentation, tenets
+    - _Wymagania: 4.3_
+  - [x] 5.5 Utwórz skill `people-management`
+    - Plik: `.kiro/skills/people-management/SKILL.md`
+    - Treść: 1:1 templates, performance reviews, PIP, coaching, development plans
+    - _Wymagania: 4.4_
+  - [x] 5.6 Utwórz skill `connections-analyzer`
+    - Plik: `.kiro/skills/connections-analyzer/SKILL.md`
+    - Treść: Connections survey interpretation, sentiment analysis, action planning, trends
+    - _Wymagania: 4.5_
+  - [x] 5.7 Utwórz skill `labor-planning`
+    - Plik: `.kiro/skills/labor-planning/SKILL.md`
+    - Treść: headcount forecasting, shift optimization, overtime, attrition, capacity planning
+    - _Wymagania: 4.6_
+  - [x] 5.8 Utwórz skill `fc-safety-metrics`
+    - Plik: `.kiro/skills/fc-safety-metrics/SKILL.md`
+    - Treść: safety incidents, OSHA metrics, near-miss, safety culture, corrective actions
+    - _Wymagania: 4.7_
+  - [x] 5.9 Utwórz skill `fc-quality-metrics`
+    - Plik: `.kiro/skills/fc-quality-metrics/SKILL.md`
+    - Treść: DPMO, defect rate, Pareto charts, control charts, quality improvement
+    - _Wymagania: 4.8_
+  - [x] 5.10 Utwórz skill `operational-excellence`
+    - Plik: `.kiro/skills/operational-excellence/SKILL.md`
+    - Treść: Kaizen events, 5S audits, VSM, Gemba walks, CI tracking
+    - _Wymagania: 4.9_
+  - [x] 5.11 Utwórz skill `amazon-leadership-principles`
+    - Plik: `.kiro/skills/amazon-leadership-principles/SKILL.md`
+    - Treść: 16 LP z definicjami, behavioral indicators per level (L4-L8+), STAR templates, interview questions, anti-patterns
+    - _Wymagania: 52.1_
+  - [x] 5.12 Utwórz skill `lp-story-writer`
+    - Plik: `.kiro/skills/lp-story-writer/SKILL.md`
+    - Treść: STAR method, impact quantification, LP alignment scoring, story bank
+    - _Wymagania: 52.2_
+  - [x] 5.13 Utwórz skill `amazon-operating-cadence`
+    - Plik: `.kiro/skills/amazon-operating-cadence/SKILL.md`
+    - Treść: WBR, MBR, QBR, OP1, OP2, S-Team Goal Reviews
+    - _Wymagania: 53.1_
+  - [x] 5.14 Utwórz skill `input-output-metrics`
+    - Plik: `.kiro/skills/input-output-metrics/SKILL.md`
+    - Treść: input vs output metrics, metric trees, counter-metrics, DMAIC for metrics
+    - _Wymagania: 53.2_
+  - [x] 5.15 Utwórz skill `metrics-deck-builder`
+    - Plik: `.kiro/skills/metrics-deck-builder/SKILL.md`
+    - Treść: Amazon-style metrics deck, 6-week trailing, YoY, andon cord, exception narrative
+    - _Wymagania: 53.3, 53.6_
+  - [x] 5.16 Utwórz manual steering files dla Amazon Management
+    - `#amazon-doc` — Amazon document writing workflow
+    - `#lp-check` — LP alignment analysis
+    - `#lp-story` — STAR story writing guide
+    - `#wbr-prep` — WBR preparation template
+    - `#op-plan` — OP1/OP2 annual planning guide
+    - _Wymagania: 11.2, 52.3, 52.4, 53.4, 53.5_
+
+- [x] 6. Checkpoint — Weryfikacja domen AI/ML i Amazon Management
+  - Sprawdź kompletność SKILL.md (4 sekcje, frontmatter) dla wszystkich nowych skills
+  - Sprawdź że agenty ml-engineer, ai-architect, amazon-leadership-advisor referencjonują istniejące skills
+  - Sprawdź wpisy w index.md i rules-common.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 7. Domena: Analityka operacyjna i finansowa
+  - [x] 7.1 Utwórz agenta `operations-analyst`
+    - Plik: `.kiro/agents/operations-analyst.yaml`
+    - system_prompt referencjonuje: predictive-analytics, labor-planning, fc-quality-metrics, fc-safety-metrics, workforce-analytics, kpi-anomaly-detector
+    - Delegation triggers: analiza operacyjna FC, metryki
+    - _Wymagania: 1.3, 1.13, 1.14_
+  - [x] 7.2 Utwórz agenta `financial-analyst`
+    - Plik: `.kiro/agents/financial-analyst.yaml`
+    - system_prompt referencjonuje: financial-modeling, cost-benefit-analysis, capex-opex-tracker, advanced-budgeting, headcount-planning
+    - Delegation triggers: analiza finansowa, budżetowanie
+    - _Wymagania: 1.9, 1.13, 1.14_
+  - [x] 7.3 Utwórz skill `predictive-analytics`
+    - Plik: `.kiro/skills/predictive-analytics/SKILL.md`
+    - Treść: ARIMA, Prophet, anomaly detection, trend analysis, confidence intervals
+    - _Wymagania: 5.1_
+  - [x] 7.4 Utwórz skill `financial-modeling`
+    - Plik: `.kiro/skills/financial-modeling/SKILL.md`
+    - Treść: P&L, cash flow, budget variance, scenario modeling
+    - _Wymagania: 5.2_
+  - [x] 7.5 Utwórz skill `cost-benefit-analysis`
+    - Plik: `.kiro/skills/cost-benefit-analysis/SKILL.md`
+    - Treść: ROI, NPV/IRR, payback period, sensitivity analysis, decision matrices
+    - _Wymagania: 5.3_
+  - [x] 7.6 Utwórz skill `capex-opex-tracker`
+    - Plik: `.kiro/skills/capex-opex-tracker/SKILL.md`
+    - Treść: CapEx tracking, OpEx analysis, depreciation, budget allocation
+    - _Wymagania: 5.4_
+  - [x] 7.7 Utwórz skill `kpi-anomaly-detector`
+    - Plik: `.kiro/skills/kpi-anomaly-detector/SKILL.md`
+    - Treść: automated anomaly detection, alerting thresholds, root cause suggestions, trend deviation
+    - _Wymagania: 5.5_
+  - [x] 7.8 Utwórz skill `workforce-analytics`
+    - Plik: `.kiro/skills/workforce-analytics/SKILL.md`
+    - Treść: productivity metrics, utilization rates, skill gap analysis, training ROI, retention modeling
+    - _Wymagania: 5.6_
+  - [x] 7.9 Utwórz manual steering files dla analityki/finansów
+    - `#forecast` — predictive analytics workflow
+    - `#financial-model` — financial modeling workflow
+    - _Wymagania: 11.2, 11.3_
+  - [x] 7.10 Zaktualizuj `skill-activation-map.md` o analitykę/finanse
+    - Dodaj Context-Based: CSV/Excel data → predictive-analytics, workforce-analytics (obok csv-data-summarizer)
+    - Dodaj Context-Based: Financial analysis → financial-modeling, cost-benefit-analysis
+    - _Wymagania: 5.7, 13.1_
+
+- [x] 8. Domena: Project Management
+  - [x] 8.1 Utwórz agenta `project-manager`
+    - Plik: `.kiro/agents/project-manager.yaml`
+    - system_prompt referencjonuje: scrum-master, kanban-flow, project-planning, agile-estimation, safe-framework, stakeholder-management, risk-management-pm, portfolio-management, program-management
+    - Delegation triggers: zarządzanie projektami, sprint planning
+    - _Wymagania: 1.10, 16.1, 54.5_
+  - [x] 8.2 Utwórz skill `scrum-master`
+    - Plik: `.kiro/skills/scrum-master/SKILL.md`
+    - Treść: sprint ceremonies, velocity, burndown/burnup, impediments, team health
+    - _Wymagania: 16.2_
+  - [x] 8.3 Utwórz skill `kanban-flow`
+    - Plik: `.kiro/skills/kanban-flow/SKILL.md`
+    - Treść: WIP limits, lead/cycle time, cumulative flow, bottlenecks, pull-based
+    - _Wymagania: 16.3_
+  - [x] 8.4 Utwórz skill `project-planning`
+    - Plik: `.kiro/skills/project-planning/SKILL.md`
+    - Treść: WBS, CPM, Gantt, resource allocation, dependencies, milestones
+    - _Wymagania: 16.4_
+  - [x] 8.5 Utwórz skill `agile-estimation`
+    - Plik: `.kiro/skills/agile-estimation/SKILL.md`
+    - Treść: story points, T-shirt sizing, Planning Poker, Monte Carlo, velocity-based capacity
+    - _Wymagania: 16.5_
+  - [x] 8.6 Utwórz skill `safe-framework`
+    - Plik: `.kiro/skills/safe-framework/SKILL.md`
+    - Treść: PI Planning, ART, Solution Train, portfolio management, enterprise VSM
+    - _Wymagania: 16.6_
+  - [x] 8.7 Utwórz skill `stakeholder-management`
+    - Plik: `.kiro/skills/stakeholder-management/SKILL.md`
+    - Treść: RACI, communication plans, status reports, executive summaries, escalation
+    - _Wymagania: 16.7_
+  - [x] 8.8 Utwórz skill `risk-management-pm`
+    - Plik: `.kiro/skills/risk-management-pm/SKILL.md`
+    - Treść: risk register, probability/impact matrix, mitigation, contingency, risk burndown
+    - _Wymagania: 16.8_
+  - [x] 8.9 Utwórz skill `portfolio-management`
+    - Plik: `.kiro/skills/portfolio-management/SKILL.md`
+    - Treść: priorytetyzacja (WSJF, MoSCoW), resource allocation, portfolio health, investment categorization, rebalancing
+    - _Wymagania: 54.1_
+  - [x] 8.10 Utwórz skill `program-management`
+    - Plik: `.kiro/skills/program-management/SKILL.md`
+    - Treść: cross-team dependencies, PI planning, milestone tracking, program risk, status reporting
+    - _Wymagania: 54.2_
+  - [x] 8.11 Utwórz skill `capacity-planning`
+    - Plik: `.kiro/skills/capacity-planning/SKILL.md`
+    - Treść: team capacity modeling, skill-based allocation, utilization, bench management, hiring pipeline
+    - _Wymagania: 54.3_
+  - [x] 8.12 Utwórz manual steering files dla PM
+    - `#pm-plan` — project initiation workflow (scope, timeline, resources, risks, communication)
+    - `#sprint` — sprint ceremony preparation (planning, review, retro, action items)
+    - `#portfolio-review` — portfolio health report generation
+    - _Wymagania: 16.9, 16.10, 54.4_
+  - [x] 8.13 Zaktualizuj `skill-activation-map.md` o PM
+    - Dodaj: `project/**`, `pm/**`, `planning/**` → project-planning, scrum-master
+    - Dodaj Context-Based: Project management → scrum-master, kanban-flow, agile-estimation
+    - _Wymagania: 16.11, 13.1_
+
+- [x] 9. Domena: Kaizen / Lean / Six Sigma
+  - [x] 9.1 Utwórz agenta `kaizen-specialist`
+    - Plik: `.kiro/agents/kaizen-specialist.yaml`
+    - system_prompt referencjonuje: lean-six-sigma, value-stream-mapping-advanced, 5s-audit, root-cause-analysis-advanced, gemba-walk, kaizen-event-facilitator, tps-principles, theory-of-constraints
+    - Połączenie z istniejącymi: operational-excellence, kaizen
+    - _Wymagania: 1.11, 17.1, 17.12_
+  - [x] 9.2 Utwórz skill `lean-six-sigma`
+    - Plik: `.kiro/skills/lean-six-sigma/SKILL.md`
+    - Treść: DMAIC, SPC, process capability (Cp, Cpk), belt-level templates
+    - _Wymagania: 17.2_
+  - [x] 9.3 Utwórz skill `value-stream-mapping-advanced`
+    - Plik: `.kiro/skills/value-stream-mapping-advanced/SKILL.md`
+    - Treść: current/future state, information flow, lead time reduction, takt time
+    - _Wymagania: 17.3_
+  - [x] 9.4 Utwórz skill `5s-audit`
+    - Plik: `.kiro/skills/5s-audit/SKILL.md`
+    - Treść: Sort/Set/Shine/Standardize/Sustain, scoring rubrics, photo templates, tracking
+    - _Wymagania: 17.4_
+  - [x] 9.5 Utwórz skill `root-cause-analysis-advanced`
+    - Plik: `.kiro/skills/root-cause-analysis-advanced/SKILL.md`
+    - Treść: 5 Whys, Ishikawa, fault tree, Pareto, A3 format
+    - _Wymagania: 17.5_
+  - [x] 9.6 Utwórz skill `gemba-walk`
+    - Plik: `.kiro/skills/gemba-walk/SKILL.md`
+    - Treść: preparation checklists, observation templates, question frameworks, findings, follow-up
+    - _Wymagania: 17.6_
+  - [x] 9.7 Utwórz skill `kaizen-event-facilitator`
+    - Plik: `.kiro/skills/kaizen-event-facilitator/SKILL.md`
+    - Treść: 3-5 day event planning, team selection, scope, rapid improvement, before/after metrics
+    - _Wymagania: 17.7_
+  - [x] 9.8 Utwórz skill `tps-principles`
+    - Plik: `.kiro/skills/tps-principles/SKILL.md`
+    - Treść: JIT, Jidoka, Heijunka, Andon, Poka-Yoke
+    - _Wymagania: 17.8_
+  - [x] 9.9 Utwórz skill `theory-of-constraints`
+    - Plik: `.kiro/skills/theory-of-constraints/SKILL.md`
+    - Treść: bottleneck identification, Drum-Buffer-Rope, throughput accounting, Five Focusing Steps
+    - _Wymagania: 17.9_
+  - [x] 9.10 Utwórz manual steering files dla Kaizen
+    - `#kaizen` — structured improvement cycle (identify waste → measure → analyze → improve → verify)
+    - `#a3` — A3 problem-solving report guide
+    - _Wymagania: 17.10, 17.11_
+
+- [x] 10. Checkpoint — Weryfikacja domen Analityka, PM, Kaizen
+  - Sprawdź kompletność SKILL.md dla wszystkich nowych skills w tych domenach
+  - Sprawdź że agenty operations-analyst, financial-analyst, project-manager, kaizen-specialist referencjonują istniejące skills
+  - Sprawdź wpisy w index.md, rules-common.md, skill-activation-map.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 11. Domena: Guided Mentor
+  - [x] 11.1 Utwórz agenta `guided-mentor`
+    - Plik: `.kiro/agents/guided-mentor.yaml`
+    - system_prompt referencjonuje: step-by-step-builder, beginner-friendly-coding, learning-path-generator
+    - Meta-agent: deleguje do specjalistycznych agentów zachowując flow mentorski
+    - Adaptacja poziomu wyjaśnień (beginner → intermediate → advanced)
+    - Pedagogia: explain → demonstrate → practice → verify
+    - Proaktywne pytanie "Czy to jest jasne?"
+    - Session-persistent progress tracker
+    - _Wymagania: 1.12, 18.1, 18.2, 18.4, 18.9, 18.11, 18.12, 18.13_
+  - [x] 11.2 Utwórz skill `step-by-step-builder`
+    - Plik: `.kiro/skills/step-by-step-builder/SKILL.md`
+    - Treść: project scaffolding walkthroughs, tool installation, configuration tutorials, "from zero to working"
+    - _Wymagania: 18.5_
+  - [x] 11.3 Utwórz skill `beginner-friendly-coding`
+    - Plik: `.kiro/skills/beginner-friendly-coding/SKILL.md`
+    - Treść: line-by-line code explanation, naming rationale, control flow visualization, debugging for beginners, common mistakes
+    - _Wymagania: 18.6_
+  - [x] 11.4 Utwórz skill `learning-path-generator`
+    - Plik: `.kiro/skills/learning-path-generator/SKILL.md`
+    - Treść: prerequisite mapping, skill dependency graphs, learning order, milestones, progress assessment
+    - _Wymagania: 18.7_
+  - [x] 11.5 Utwórz manual steering files dla mentoringu
+    - `#teach-me` — structured learning path creation (inclusion: manual)
+    - `#guide` — step-by-step plan from current state to goal
+    - `#explain-like-5` — simple analogies, no jargon, progressive complexity
+    - _Wymagania: 11.6, 11.7, 11.8, 18.3, 18.10, 18.14_
+
+- [x] 12. Domena: Kreacja treści
+  - [x] 12.1 Utwórz skill `video-script-writer`
+    - Plik: `.kiro/skills/video-script-writer/SKILL.md`
+    - Treść: script structure, shot lists, narration timing, B-roll, platform-specific (YouTube, TikTok, corporate)
+    - _Wymagania: 6.1_
+  - [x] 12.2 Utwórz skill `podcast-show-notes`
+    - Plik: `.kiro/skills/podcast-show-notes/SKILL.md`
+    - Treść: episode summaries, timestamps, key takeaways, guest bios, SEO descriptions
+    - _Wymagania: 6.2_
+  - [x] 12.3 Utwórz skill `seo-content-optimizer`
+    - Plik: `.kiro/skills/seo-content-optimizer/SKILL.md`
+    - Treść: keyword research, meta descriptions, heading structure, internal linking, readability scoring
+    - _Wymagania: 6.3_
+  - [x] 12.4 Utwórz skill `technical-blog-writer`
+    - Plik: `.kiro/skills/technical-blog-writer/SKILL.md`
+    - Treść: tutorial structure, code samples, progressive complexity, developer audience
+    - _Wymagania: 6.4_
+  - [x] 12.5 Utwórz skill `copywriting`
+    - Plik: `.kiro/skills/copywriting/SKILL.md`
+    - Treść: ad copy, landing pages, email sequences, A/B variants, conversion-focused
+    - _Wymagania: 6.5_
+  - [x] 12.6 Utwórz skill `translation-localization`
+    - Plik: `.kiro/skills/translation-localization/SKILL.md`
+    - Treść: PL/EN/DE/ES/FR translation, context-aware terminology, cultural adaptation
+    - _Wymagania: 6.6_
+  - [x] 12.7 Utwórz skill `social-media-manager`
+    - Plik: `.kiro/skills/social-media-manager/SKILL.md`
+    - Treść: multi-platform calendars, engagement, hashtags, analytics
+    - _Wymagania: 6.7_
+  - [x] 12.8 Utwórz manual steering file `#content-create`
+    - inclusion: manual, aktywacja content creation skills per typ (blog, video, podcast, social, email)
+    - _Wymagania: 11.4_
+  - [x] 12.9 Zaktualizuj `skill-activation-map.md` o content creation
+    - Dodaj: `content/**`, `blog/**` → + seo-content-optimizer (obok article-writing, content-engine)
+    - _Wymagania: 6.8, 13.1_
+
+- [x] 13. Domena: Security / Legal
+  - [x] 13.1 Utwórz agenta `legal-advisor`
+    - Plik: `.kiro/agents/legal-advisor.yaml`
+    - system_prompt referencjonuje: contract-reviewer, gdpr-ccpa-compliance, license-checker, policy-generator, penetration-testing, supply-chain-security, incident-forensics
+    - Delegation triggers: pytania prawne, compliance
+    - _Wymagania: 1.8, 1.13, 1.14_
+  - [x] 13.2 Utwórz skill `contract-reviewer`
+    - Plik: `.kiro/skills/contract-reviewer/SKILL.md`
+    - Treść: contract analysis, NDA review, risk identification, clause recommendations
+    - _Wymagania: 7.1_
+  - [x] 13.3 Utwórz skill `gdpr-ccpa-compliance`
+    - Plik: `.kiro/skills/gdpr-ccpa-compliance/SKILL.md`
+    - Treść: data flow mapping, consent management, retention policies, DPIA, breach notification
+    - _Wymagania: 7.2_
+  - [x] 13.4 Utwórz skill `license-checker`
+    - Plik: `.kiro/skills/license-checker/SKILL.md`
+    - Treść: OSS license compatibility (MIT, Apache, GPL, LGPL, AGPL), dependency scanning, compliance reporting
+    - _Wymagania: 7.3_
+  - [x] 13.5 Utwórz skill `policy-generator`
+    - Plik: `.kiro/skills/policy-generator/SKILL.md`
+    - Treść: privacy policy, ToS, acceptable use, cookie policy generation
+    - _Wymagania: 7.4_
+  - [x] 13.6 Utwórz skill `penetration-testing`
+    - Plik: `.kiro/skills/penetration-testing/SKILL.md`
+    - Treść: OWASP methodology, vulnerability assessment, exploit verification, remediation
+    - _Wymagania: 7.5_
+  - [x] 13.7 Utwórz skill `supply-chain-security`
+    - Plik: `.kiro/skills/supply-chain-security/SKILL.md`
+    - Treść: SBOM, dependency vulnerability scanning, provenance, SLSA
+    - _Wymagania: 7.6_
+  - [x] 13.8 Utwórz skill `incident-forensics`
+    - Plik: `.kiro/skills/incident-forensics/SKILL.md`
+    - Treść: log analysis, timeline reconstruction, IOC identification, incident reports
+    - _Wymagania: 7.7_
+  - [x] 13.9 Utwórz manual steering file `#legal-check`
+    - inclusion: manual, compliance review workflow
+    - _Wymagania: 11.2_
+
+- [x] 14. Domena: DevOps / SRE
+  - [x] 14.1 Utwórz agenta `sre-engineer`
+    - Plik: `.kiro/agents/sre-engineer.yaml`
+    - system_prompt referencjonuje: kubernetes-patterns, monitoring-observability, incident-response, chaos-engineering, pulumi-iac, aws-patterns, cicd-advanced
+    - Delegation triggers: `k8s/**`, `helm/**`, incydenty
+    - _Wymagania: 1.7, 1.13, 1.14_
+  - [x] 14.2 Utwórz skill `kubernetes-patterns`
+    - Plik: `.kiro/skills/kubernetes-patterns/SKILL.md`
+    - Treść: pod design, Helm, operators, Istio, network policies, RBAC
+    - _Wymagania: 8.1_
+  - [x] 14.3 Utwórz skill `monitoring-observability`
+    - Plik: `.kiro/skills/monitoring-observability/SKILL.md`
+    - Treść: Prometheus, Grafana, Datadog, OpenTelemetry, SLI/SLO, alerting
+    - _Wymagania: 8.2_
+  - [x] 14.4 Utwórz skill `incident-response`
+    - Plik: `.kiro/skills/incident-response/SKILL.md`
+    - Treść: runbooks, escalation, postmortem templates, blameless retros, on-call rotation
+    - _Wymagania: 8.3_
+  - [x] 14.5 Utwórz skill `chaos-engineering`
+    - Plik: `.kiro/skills/chaos-engineering/SKILL.md`
+    - Treść: failure injection, steady-state hypothesis, blast radius, Chaos Monkey/Litmus
+    - _Wymagania: 8.4_
+  - [x] 14.6 Utwórz skill `pulumi-iac`
+    - Plik: `.kiro/skills/pulumi-iac/SKILL.md`
+    - Treść: IaC w TS/Python/Go, state management, stack references, policy as code
+    - _Wymagania: 8.5_
+  - [x] 14.7 Utwórz skill `aws-patterns`
+    - Plik: `.kiro/skills/aws-patterns/SKILL.md`
+    - Treść: Lambda, ECS, Step Functions, EventBridge, DynamoDB, serverless
+    - _Wymagania: 8.6_
+  - [x] 14.8 Utwórz skill `cicd-advanced`
+    - Plik: `.kiro/skills/cicd-advanced/SKILL.md`
+    - Treść: multi-env pipelines, canary, blue-green, feature flags, rollback
+    - _Wymagania: 8.7_
+  - [x] 14.9 Utwórz auto-loading steering file `kubernetes-ops.md`
+    - inclusion: auto, globs: `k8s/**, helm/**`
+    - Treść: Kubernetes operations best practices
+    - _Wymagania: 11.1, 11.18_
+  - [x] 14.10 Utwórz manual steering files dla DevOps/SRE
+    - `#incident` — incident response workflow
+    - `#k8s-deploy` — Kubernetes deployment workflow (Helm, manifest validation, rollout)
+    - _Wymagania: 11.2, 11.5_
+  - [x] 14.11 Zaktualizuj `skill-activation-map.md` o DevOps/SRE
+    - Dodaj: `k8s/**`, `kubernetes/**`, `helm/**` → kubernetes-patterns
+    - Dodaj Context-Based: Incident → incident-response, chaos-engineering
+    - _Wymagania: 8.8, 13.1_
+
+- [x] 15. Checkpoint — Weryfikacja domen Mentor, Content, Security, DevOps
+  - Sprawdź kompletność SKILL.md dla wszystkich nowych skills
+  - Sprawdź że agenty guided-mentor, legal-advisor, sre-engineer referencjonują istniejące skills
+  - Sprawdź wpisy w index.md, rules-common.md, skill-activation-map.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 16. Domena: Frontend / UX
+  - [x] 16.1 Utwórz agenta `frontend-specialist`
+    - Plik: `.kiro/agents/frontend-specialist.yaml`
+    - system_prompt referencjonuje: frontend-patterns (istniejący), svelte-patterns, css-architecture, design-system-builder, accessibility-expert, state-management, responsive-design, ux-design-patterns, web-performance
+    - Delegation triggers: `*.tsx`, `*.jsx`, `*.vue`, `*.svelte`
+    - _Wymagania: 1.6, 1.13, 1.14_
+  - [x] 16.2 Utwórz skill `ux-design-patterns`
+    - Plik: `.kiro/skills/ux-design-patterns/SKILL.md`
+    - Treść: user research, wireframing, prototyping, Nielsen heuristics, IA, user flows
+    - _Wymagania: 21.1_
+  - [x] 16.3 Utwórz skill `design-system-builder`
+    - Plik: `.kiro/skills/design-system-builder/SKILL.md`
+    - Treść: component library, design tokens, theming, docs, versioning, Storybook
+    - _Wymagania: 21.2_
+  - [x] 16.4 Utwórz skill `accessibility-expert`
+    - Plik: `.kiro/skills/accessibility-expert/SKILL.md`
+    - Treść: WCAG 2.1 AA/AAA, ARIA patterns, screen reader testing, keyboard navigation, color contrast, focus management
+    - _Wymagania: 21.3_
+  - [x] 16.5 Utwórz skill `responsive-design`
+    - Plik: `.kiro/skills/responsive-design/SKILL.md`
+    - Treść: mobile-first, breakpoints, fluid typography, container queries, progressive enhancement
+    - _Wymagania: 21.4_
+  - [x] 16.6 Utwórz skill `css-architecture`
+    - Plik: `.kiro/skills/css-architecture/SKILL.md`
+    - Treść: BEM, CSS Modules, Tailwind, CSS-in-JS, custom properties, performance
+    - _Wymagania: 21.5_
+  - [x] 16.7 Utwórz skill `state-management`
+    - Plik: `.kiro/skills/state-management/SKILL.md`
+    - Treść: Redux Toolkit, Zustand, Jotai, Pinia, Svelte stores, signals, TanStack Query, SWR, XState
+    - Guidance: local vs global vs server vs URL state
+    - _Wymagania: 44.1, 44.2_
+  - [x] 16.8 Utwórz skill `web-performance`
+    - Plik: `.kiro/skills/web-performance/SKILL.md`
+    - Treść: Core Web Vitals, Lighthouse, bundle analysis, lazy loading, image optimization, code splitting, CDN
+    - _Wymagania: 29.1_
+  - [x] 16.9 Zaktualizuj `skill-activation-map.md` o Frontend/UX
+    - Dodaj: `*.css`, `*.scss`, `*.styled.*`, `tailwind.config.*` → css-architecture, design-system-builder
+    - Dodaj: `**/store/**`, `**/stores/**`, `**/state/**` → state-management
+    - Dodaj: `webpack.config.*`, `vite.config.*`, `next.config.*` → web-performance
+    - _Wymagania: 21.6, 29.4, 44.3, 13.1_
+
+- [x] 17. Domena: Architektura i wzorce systemowe
+  - [x] 17.1 Utwórz skill `event-sourcing`
+    - Plik: `.kiro/skills/event-sourcing/SKILL.md`
+    - Treść: event store, event versioning, projections, snapshots, eventual consistency
+    - _Wymagania: 19.1_
+  - [x] 17.2 Utwórz skill `cqrs-patterns`
+    - Plik: `.kiro/skills/cqrs-patterns/SKILL.md`
+    - Treść: command/query separation, read model optimization, event-driven CQRS, materialized views
+    - _Wymagania: 19.2_
+  - [x] 17.3 Utwórz skill `microservices-advanced`
+    - Plik: `.kiro/skills/microservices-advanced/SKILL.md`
+    - Treść: service decomposition, saga, circuit breakers, API gateway, service mesh, distributed tracing
+    - _Wymagania: 19.3_
+  - [x] 17.4 Utwórz skill `ddd-tactical`
+    - Plik: `.kiro/skills/ddd-tactical/SKILL.md`
+    - Treść: aggregates, entities, value objects, domain events, repositories, bounded contexts
+    - _Wymagania: 19.4_
+  - [x] 17.5 Utwórz skill `system-design-interview`
+    - Plik: `.kiro/skills/system-design-interview/SKILL.md`
+    - Treść: scalability, load balancing, caching, sharding, CDN, capacity estimation
+    - _Wymagania: 19.5_
+  - [x] 17.6 Utwórz skill `data-engineering`
+    - Plik: `.kiro/skills/data-engineering/SKILL.md`
+    - Treść: ETL/ELT, data lake, stream processing (Kafka, Kinesis), data quality, governance
+    - _Wymagania: 19.6_
+  - [x] 17.7 Utwórz skill `service-communication`
+    - Plik: `.kiro/skills/service-communication/SKILL.md`
+    - Treść: sync (REST, gRPC, GraphQL federation), async (event-driven, MQ, pub/sub), saga, idempotency, outbox, DLQ
+    - _Wymagania: 50.1_
+  - [x] 17.8 Utwórz skill `distributed-systems`
+    - Plik: `.kiro/skills/distributed-systems/SKILL.md`
+    - Treść: CAP theorem, consensus, distributed locking (Redlock), leader election, split-brain
+    - _Wymagania: 50.2_
+  - [x] 17.9 Zaktualizuj `skill-activation-map.md` o architekturę
+    - Dodaj: `**/services/**`, `**/microservices/**`, `**/proto/**` → service-communication
+    - Dodaj Context-Based: `#architect` → + event-sourcing, cqrs-patterns, microservices-advanced, ddd-tactical
+    - _Wymagania: 19.7, 50.3, 13.1_
+
+- [x] 18. Domena: Testowanie zaawansowane i Quality
+  - [x] 18.1 Utwórz skill `contract-testing`
+    - Plik: `.kiro/skills/contract-testing/SKILL.md`
+    - Treść: Pact, Spring Cloud Contract, consumer-driven, provider verification, evolution
+    - _Wymagania: 20.1_
+  - [x] 18.2 Utwórz skill `mutation-testing`
+    - Plik: `.kiro/skills/mutation-testing/SKILL.md`
+    - Treść: Stryker, mutmut, pitest, mutation score, surviving mutants
+    - _Wymagania: 20.2_
+  - [x] 18.3 Utwórz skill `visual-regression-testing`
+    - Plik: `.kiro/skills/visual-regression-testing/SKILL.md`
+    - Treść: Percy, Chromatic, BackstopJS, screenshot comparison, visual diff
+    - _Wymagania: 20.3_
+  - [x] 18.4 Utwórz skill `load-testing`
+    - Plik: `.kiro/skills/load-testing/SKILL.md`
+    - Treść: k6, Locust, JMeter, scenario design, baselines, bottleneck identification
+    - _Wymagania: 20.4_
+  - [x] 18.5 Utwórz skill `test-strategy`
+    - Plik: `.kiro/skills/test-strategy/SKILL.md`
+    - Treść: test pyramid, risk-based testing, test data, environments, quality gates
+    - _Wymagania: 20.5_
+  - [x] 18.6 Utwórz manual steering file `#qa-plan`
+    - inclusion: manual, comprehensive test strategy generation
+    - _Wymagania: 11.16, 20.6_
+
+- [x] 19. Domena: Database Advanced
+  - [x] 19.1 Utwórz skill `redis-patterns`
+    - Plik: `.kiro/skills/redis-patterns/SKILL.md`
+    - Treść: caching strategies, pub/sub, streams, Lua, data structures, cluster
+    - _Wymagania: 27.1_
+  - [x] 19.2 Utwórz skill `mongodb-patterns`
+    - Plik: `.kiro/skills/mongodb-patterns/SKILL.md`
+    - Treść: schema design, aggregation pipeline, indexing, change streams, transactions, Atlas
+    - _Wymagania: 27.2_
+  - [x] 19.3 Utwórz skill `elasticsearch-patterns`
+    - Plik: `.kiro/skills/elasticsearch-patterns/SKILL.md`
+    - Treść: mapping, query DSL, aggregations, analyzers, ILM, relevance tuning
+    - _Wymagania: 27.3_
+  - [x] 19.4 Utwórz skill `database-performance`
+    - Plik: `.kiro/skills/database-performance/SKILL.md`
+    - Treść: EXPLAIN ANALYZE, index strategies, connection pooling, N+1, slow query logging, profiling
+    - _Wymagania: 29.2_
+  - [x] 19.5 Zaktualizuj `skill-activation-map.md` o Database Advanced
+    - Dodaj: `**/redis/**`, `*.redis.*` → redis-patterns
+    - Dodaj: `**/mongo/**`, `*.mongo.*` → mongodb-patterns
+    - _Wymagania: 27.4, 27.5, 13.1_
+
+- [x] 20. Checkpoint — Weryfikacja domen Frontend, Architektura, Testowanie, Database
+  - Sprawdź kompletność SKILL.md dla wszystkich nowych skills
+  - Sprawdź że frontend-specialist agent referencjonuje istniejące skills
+  - Sprawdź wpisy w index.md, skill-activation-map.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 21. Domena: Cloud i Infrastructure
+  - [x] 21.1 Utwórz skill `gcp-patterns`
+    - Plik: `.kiro/skills/gcp-patterns/SKILL.md`
+    - Treść: Cloud Run, Cloud Functions, BigQuery, Pub/Sub, Cloud Storage, Firestore, GKE
+    - _Wymagania: 28.1_
+  - [x] 21.2 Utwórz skill `azure-patterns`
+    - Plik: `.kiro/skills/azure-patterns/SKILL.md`
+    - Treść: Azure Functions, Cosmos DB, Service Bus, Blob Storage, AKS, Azure DevOps
+    - _Wymagania: 28.2_
+  - [x] 21.3 Utwórz skill `multi-cloud`
+    - Plik: `.kiro/skills/multi-cloud/SKILL.md`
+    - Treść: cloud-agnostic architecture, abstraction layers, Terraform multi-provider, cost comparison, vendor lock-in
+    - _Wymagania: 28.3_
+  - [x] 21.4 Utwórz skill `api-gateway-patterns`
+    - Plik: `.kiro/skills/api-gateway-patterns/SKILL.md`
+    - Treść: Kong, AWS API Gateway, Traefik, rate limiting, auth at gateway, request/response transformation
+    - _Wymagania: 43.1_
+  - [x] 21.5 Utwórz skill `service-mesh-patterns`
+    - Plik: `.kiro/skills/service-mesh-patterns/SKILL.md`
+    - Treść: Istio, Linkerd, mTLS, traffic management, circuit breaking, observability
+    - _Wymagania: 43.2_
+  - [x] 21.6 Utwórz skill `cloud-cost-optimization`
+    - Plik: `.kiro/skills/cloud-cost-optimization/SKILL.md`
+    - Treść: AWS Cost Explorer, reserved instances, spot instances, right-sizing, cost tags, savings plans
+    - _Wymagania: 36.1_
+  - [x] 21.7 Zaktualizuj `skill-activation-map.md` o Cloud/Infrastructure
+    - Dodaj: `**/gcp/**`, `gcloud*` → gcp-patterns
+    - Dodaj: `**/azure/**`, `az*` → azure-patterns
+    - Dodaj: `**/gateway/**`, `**/mesh/**` → api-gateway-patterns, service-mesh-patterns
+    - _Wymagania: 28.4, 28.5, 43.3, 13.1_
+
+- [x] 22. Domena: Communication, Career, Negotiation
+  - [x] 22.1 Utwórz skill `meeting-facilitator`
+    - Plik: `.kiro/skills/meeting-facilitator/SKILL.md`
+    - Treść: agenda, timeboxing, decision frameworks, action items, notes templates, follow-up
+    - _Wymagania: 30.1_
+  - [x] 22.2 Utwórz skill `conflict-resolution`
+    - Plik: `.kiro/skills/conflict-resolution/SKILL.md`
+    - Treść: SBI, COIN, difficult conversations, mediation, de-escalation
+    - _Wymagania: 30.2_
+  - [x] 22.3 Utwórz skill `presentation-coach`
+    - Plik: `.kiro/skills/presentation-coach/SKILL.md`
+    - Treść: hook/body/close, slide design, storytelling, audience engagement, Q&A prep
+    - _Wymagania: 30.3_
+  - [x] 22.4 Utwórz skill `career-growth`
+    - Plik: `.kiro/skills/career-growth/SKILL.md`
+    - Treść: development plans, promo doc (Amazon format), self-assessment, skill gap, mentoring
+    - _Wymagania: 31.1_
+  - [x] 22.5 Utwórz skill `interview-prep`
+    - Plik: `.kiro/skills/interview-prep/SKILL.md`
+    - Treść: system design, behavioral (STAR), coding challenges, LP alignment, mock interviews
+    - _Wymagania: 31.2_
+  - [x] 22.6 Utwórz skill `negotiation-skills`
+    - Plik: `.kiro/skills/negotiation-skills/SKILL.md`
+    - Treść: BATNA, ZOPA, Harvard method, anchoring, win-win framing
+    - _Wymagania: 60.1_
+  - [x] 22.7 Utwórz skill `influence-without-authority`
+    - Plik: `.kiro/skills/influence-without-authority/SKILL.md`
+    - Treść: stakeholder mapping, coalition building, reciprocity, framing, cross-functional alignment
+    - _Wymagania: 60.2_
+  - [x] 22.8 Utwórz manual steering files dla Communication/Career
+    - `#meeting-prep` — meeting preparation per type (1:1, team sync, stakeholder, brainstorm, retro)
+    - `#promo-doc` — Amazon-style promotion document guide
+    - `#interview` — mock interview session (system-design, behavioral, coding, bar-raiser)
+    - `#negotiate-prep` — negotiation preparation (interests, BATNA, opening, concessions, walk-away)
+    - _Wymagania: 30.4, 31.3, 31.4, 60.3_
+
+- [x] 23. Domena: Automation, Tools, Patterns
+  - [x] 23.1 Utwórz skill `cron-scheduler`
+    - Plik: `.kiro/skills/cron-scheduler/SKILL.md`
+    - Treść: cron syntax, job queues (Celery, Bull, Sidekiq), distributed scheduling, failure recovery
+    - _Wymagania: 32.1_
+  - [x] 23.2 Utwórz skill `webhook-patterns`
+    - Plik: `.kiro/skills/webhook-patterns/SKILL.md`
+    - Treść: webhook design, HMAC signing, retry/backoff, idempotency, delivery guarantees, testing
+    - _Wymagania: 32.2_
+  - [x] 23.3 Utwórz skill `event-driven-patterns`
+    - Plik: `.kiro/skills/event-driven-patterns/SKILL.md`
+    - Treść: event bus, MQ (RabbitMQ, SQS, Kafka), event sourcing integration, DLQ, exactly-once
+    - _Wymagania: 32.3_
+  - [x] 23.4 Utwórz skill `feature-flags`
+    - Plik: `.kiro/skills/feature-flags/SKILL.md`
+    - Treść: LaunchDarkly, Unleash, gradual rollouts, kill switches, flag lifecycle, stale flags
+    - _Wymagania: 41.1_
+  - [x] 23.5 Utwórz skill `ab-testing-engineering`
+    - Plik: `.kiro/skills/ab-testing-engineering/SKILL.md`
+    - Treść: experiment design, statistical significance, sample size, implementation patterns, guardrail metrics
+    - _Wymagania: 41.2_
+  - [x] 23.6 Utwórz skill `cli-builder`
+    - Plik: `.kiro/skills/cli-builder/SKILL.md`
+    - Treść: Commander.js, Click/Typer, Cobra, clap, prompts, progress bars, colored output, shell completion
+    - _Wymagania: 45.1_
+  - [x] 23.7 Utwórz skill `caching-patterns`
+    - Plik: `.kiro/skills/caching-patterns/SKILL.md`
+    - Treść: cache-aside, write-through, write-behind, invalidation, CDN, HTTP caching, stale-while-revalidate, multi-layer, stampede prevention
+    - _Wymagania: 46.1, 46.2_
+  - [x] 23.8 Utwórz skill `error-handling-patterns`
+    - Plik: `.kiro/skills/error-handling-patterns/SKILL.md`
+    - Treść: Result/Either, error boundaries, global handlers, RFC 7807, error taxonomy, retry/circuit breaker
+    - _Wymagania: 39.1_
+  - [x] 23.9 Utwórz skill `structured-error-logging`
+    - Plik: `.kiro/skills/structured-error-logging/SKILL.md`
+    - Treść: JSON logging, correlation IDs, error context, log levels, error aggregation (Sentry, Datadog)
+    - _Wymagania: 39.2_
+  - [x] 23.10 Utwórz skill `migration-patterns`
+    - Plik: `.kiro/skills/migration-patterns/SKILL.md`
+    - Treść: framework migration, DB migration, cloud migration, language migration, monolith→microservices, strangler fig, parallel run, feature flag migration
+    - _Wymagania: 40.1, 40.3_
+  - [x] 23.11 Utwórz skill `technical-debt-tracker`
+    - Plik: `.kiro/skills/technical-debt-tracker/SKILL.md`
+    - Treść: debt identification, prioritization (cost of delay), payoff planning, debt dashboard
+    - _Wymagania: 36.2_
+  - [x] 23.12 Utwórz manual steering files dla Automation/Tools
+    - `#cli-init` — scaffold CLI tool project per language (node, python, go, rust)
+    - `#migrate` — migration plan generation (risk, steps, rollback, testing, timeline)
+    - `#cost-review` — infrastructure cost analysis and optimization
+    - `#tech-debt` — codebase scan for technical debt with prioritized remediation
+    - `#perf-audit` — comprehensive performance audit (frontend, backend, database)
+    - _Wymagania: 29.3, 36.3, 36.4, 40.2, 45.2_
+  - [x] 23.13 Zaktualizuj `skill-activation-map.md` o Automation/Tools
+    - Dodaj: `**/workers/**`, `**/jobs/**`, `**/queues/**`, `**/events/**` → cron-scheduler, event-driven-patterns
+    - Dodaj: `**/flags/**`, `**/experiments/**`, `**/features/**` → feature-flags
+    - Dodaj: `**/cli/**`, `**/commands/**`, `**/cmd/**` → cli-builder
+    - _Wymagania: 32.4, 41.3, 45.3, 13.1_
+
+- [x] 24. Domena: Brainstorming i kreatywność
+  - [x] 24.1 Utwórz skill `design-thinking`
+    - Plik: `.kiro/skills/design-thinking/SKILL.md`
+    - Treść: empathy mapping, problem definition, ideation (SCAMPER, Crazy 8s), prototyping, user testing
+    - _Wymagania: 9.1_
+  - [x] 24.2 Utwórz skill `scenario-planning`
+    - Plik: `.kiro/skills/scenario-planning/SKILL.md`
+    - Treść: future scenarios, impact assessment, contingency planning, strategic options
+    - _Wymagania: 9.2_
+  - [x] 24.3 Utwórz skill `innovation-frameworks`
+    - Plik: `.kiro/skills/innovation-frameworks/SKILL.md`
+    - Treść: Blue Ocean, Jobs-to-be-Done, Lean Canvas, Business Model Canvas, Value Proposition Canvas
+    - _Wymagania: 9.3_
+  - [x] 24.4 Utwórz skill `decision-frameworks`
+    - Plik: `.kiro/skills/decision-frameworks/SKILL.md`
+    - Treść: DACI, RAPID, weighted scoring, Eisenhower, decision trees with probability
+    - _Wymagania: 9.4_
+  - [x] 24.5 Utwórz skill `retrospective-facilitator`
+    - Plik: `.kiro/skills/retrospective-facilitator/SKILL.md`
+    - Treść: Start/Stop/Continue, 4Ls, Sailboat, action items, improvement metrics
+    - _Wymagania: 9.5_
+
+- [x] 25. Checkpoint — Weryfikacja domen Cloud, Communication, Automation, Brainstorming
+  - Sprawdź kompletność SKILL.md dla wszystkich nowych skills
+  - Sprawdź wpisy w index.md, skill-activation-map.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 26. Domena: Compliance, Governance, Org Design
+  - [x] 26.1 Utwórz skill `sox-compliance`
+    - Plik: `.kiro/skills/sox-compliance/SKILL.md`
+    - Treść: SOX IT controls, audit trail, access control docs, change management, evidence collection
+    - _Wymagania: 35.1_
+  - [x] 26.2 Utwórz skill `iso27001`
+    - Plik: `.kiro/skills/iso27001/SKILL.md`
+    - Treść: ISMS, risk assessment, Statement of Applicability, control implementation, internal audit
+    - _Wymagania: 35.2_
+  - [x] 26.3 Utwórz skill `data-governance`
+    - Plik: `.kiro/skills/data-governance/SKILL.md`
+    - Treść: data classification, retention policies, data lineage, data quality, MDM, privacy impact
+    - _Wymagania: 35.3_
+  - [x] 26.4 Utwórz skill `org-design`
+    - Plik: `.kiro/skills/org-design/SKILL.md`
+    - Treść: org structure patterns, span of control, RACI at org level, team topologies, Conway's Law
+    - _Wymagania: 63.1_
+  - [x] 26.5 Utwórz skill `change-at-scale`
+    - Plik: `.kiro/skills/change-at-scale/SKILL.md`
+    - Treść: Kotter's 8 steps, McKinsey 7S, M&A integration, restructuring communication, resistance management
+    - _Wymagania: 63.2_
+  - [x] 26.6 Utwórz manual steering files dla Compliance/Org
+    - `#compliance-check` — compliance assessment per framework (SOX, ISO27001, GDPR, SOC2)
+    - `#org-review` — organizational structure analysis and optimization
+    - `#reorg-plan` — restructuring guide (current state, future state, transition, communication, risk)
+    - _Wymagania: 35.4, 63.3, 63.4_
+
+- [x] 27. Domena: Strategy, Budgeting, KPI, Team Health
+  - [x] 27.1 Utwórz skill `strategy-planning`
+    - Plik: `.kiro/skills/strategy-planning/SKILL.md`
+    - Treść: 3-year vision, strategic pillars, goal cascading, Balanced Scorecard, initiative prioritization
+    - _Wymagania: 55.1_
+  - [x] 27.2 Utwórz skill `business-case-writer`
+    - Plik: `.kiro/skills/business-case-writer/SKILL.md`
+    - Treść: ROI justification, investment proposals, headcount requests, build-vs-buy, TCO
+    - _Wymagania: 55.2_
+  - [x] 27.3 Utwórz skill `vision-document`
+    - Plik: `.kiro/skills/vision-document/SKILL.md`
+    - Treść: Amazon-style vision (press release format, tenets, non-goals, success metrics, timeline)
+    - _Wymagania: 55.3_
+  - [x] 27.4 Utwórz skill `advanced-budgeting`
+    - Plik: `.kiro/skills/advanced-budgeting/SKILL.md`
+    - Treść: ZBB, rolling forecasts, variance analysis, headcount planning models, budget defense
+    - _Wymagania: 61.1_
+  - [x] 27.5 Utwórz skill `headcount-planning`
+    - Plik: `.kiro/skills/headcount-planning/SKILL.md`
+    - Treść: headcount justification, role leveling, compensation benchmarking, hiring timeline, attrition impact
+    - _Wymagania: 61.2_
+  - [x] 27.6 Utwórz skill `kpi-design`
+    - Plik: `.kiro/skills/kpi-design/SKILL.md`
+    - Treść: input vs output metrics, leading vs lagging, metric trees, counter-metrics, metric definition templates, metric hygiene
+    - _Wymagania: 62.1_
+  - [x] 27.7 Utwórz skill `dashboard-narrative`
+    - Plik: `.kiro/skills/dashboard-narrative/SKILL.md`
+    - Treść: executive storytelling, metric commentary (what/why/so what/now what), exception-based reporting, trend narrative
+    - _Wymagania: 62.2_
+  - [x] 27.8 Utwórz skill `team-health-monitor`
+    - Plik: `.kiro/skills/team-health-monitor/SKILL.md`
+    - Treść: morale assessment, engagement surveys, burnout detection, Tuckman/Lencioni, psychological safety
+    - _Wymagania: 56.1_
+  - [x] 27.9 Utwórz skill `diversity-inclusion`
+    - Plik: `.kiro/skills/diversity-inclusion/SKILL.md`
+    - Treść: D&I metrics, inclusive leadership, bias awareness, ERG support, inclusive meetings
+    - _Wymagania: 56.2_
+  - [x] 27.10 Utwórz skill `onboarding-manager`
+    - Plik: `.kiro/skills/onboarding-manager/SKILL.md`
+    - Treść: 30/60/90 day plans, buddy system, ramp-up tracking, onboarding checklist, first-week experience
+    - _Wymagania: 56.3_
+  - [x] 27.11 Utwórz skill `vendor-management`
+    - Plik: `.kiro/skills/vendor-management/SKILL.md`
+    - Treść: vendor evaluation, scorecard, SLA monitoring, vendor risk, relationship management
+    - _Wymagania: 57.1_
+  - [x] 27.12 Utwórz skill `procurement-patterns`
+    - Plik: `.kiro/skills/procurement-patterns/SKILL.md`
+    - Treść: RFP creation, RFI templates, bid evaluation, cost negotiation, contract terms
+    - _Wymagania: 57.2_
+  - [x] 27.13 Utwórz skill `time-management`
+    - Plik: `.kiro/skills/time-management/SKILL.md`
+    - Treść: Eisenhower matrix, time blocking, meeting audit, calendar optimization, delegation, energy management
+    - _Wymagania: 58.1_
+  - [x] 27.14 Utwórz skill `delegation-framework`
+    - Plik: `.kiro/skills/delegation-framework/SKILL.md`
+    - Treść: delegation levels, task-person matching, follow-up cadence, accountability tracking
+    - _Wymagania: 58.2_
+  - [x] 27.15 Utwórz skill `crisis-management`
+    - Plik: `.kiro/skills/crisis-management/SKILL.md`
+    - Treść: crisis identification, war room, communication templates, stakeholder notification, post-crisis review
+    - _Wymagania: 59.1_
+  - [x] 27.16 Utwórz skill `business-continuity`
+    - Plik: `.kiro/skills/business-continuity/SKILL.md`
+    - Treść: BCP, DRP, RTO/RPO, failover procedures, tabletop exercises
+    - _Wymagania: 59.2_
+  - [x] 27.17 Utwórz manual steering files dla Strategy/Budget/Team
+    - `#strategy` — strategic planning per horizon (quarterly, annual, 3-year)
+    - `#business-case` — business case template generation
+    - `#budget` — budget template per type (annual, project, headcount, CapEx)
+    - `#kpi-define` — KPI definition guide per business area
+    - `#metric-narrative` — metric narrative generation
+    - `#team-health` — team health assessment template
+    - `#onboard` — role-specific onboarding plan
+    - `#rfp` — RFP document template generation
+    - `#weekly-plan` — weekly planning template
+    - `#meeting-audit` — calendar analysis and optimization
+    - `#crisis` — crisis management mode activation
+    - _Wymagania: 55.4, 55.5, 56.4, 56.5, 57.3, 58.3, 58.4, 59.3, 61.3, 62.3, 62.4_
+
+- [x] 28. Checkpoint — Weryfikacja domen Compliance, Strategy, Budget, Team
+  - Sprawdź kompletność SKILL.md dla wszystkich nowych skills
+  - Sprawdź wpisy w index.md, skill-activation-map.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 29. Domena: Remaining Skills (i18n, Docs, Viz, API, Mobile, Logging, Email, ETL, Auth, Regex, Git)
+  - [x] 29.1 Utwórz skill `i18n-patterns`
+    - Plik: `.kiro/skills/i18n-patterns/SKILL.md`
+    - Treść: react-intl, i18next, vue-i18n, gettext, ICU, pluralization, RTL, locale formatting
+    - _Wymagania: 24.1_
+  - [x] 29.2 Utwórz skill `multi-language-docs`
+    - Plik: `.kiro/skills/multi-language-docs/SKILL.md`
+    - Treść: parallel docs generation, translation memory, terminology consistency, automated review
+    - _Wymagania: 24.2_
+  - [x] 29.3 Utwórz skill `locale-testing`
+    - Plik: `.kiro/skills/locale-testing/SKILL.md`
+    - Treść: pseudo-localization, string length testing, encoding validation, locale edge cases
+    - _Wymagania: 24.3_
+  - [x] 29.4 Utwórz skill `dashboard-builder`
+    - Plik: `.kiro/skills/dashboard-builder/SKILL.md`
+    - Treść: interactive dashboards, Chart.js/Recharts/ECharts/Plotly, layout, real-time, responsive
+    - _Wymagania: 25.1_
+  - [x] 29.5 Utwórz skill `grafana-as-code`
+    - Plik: `.kiro/skills/grafana-as-code/SKILL.md`
+    - Treść: Grafana JSON/YAML, provisioning, alerting, variables, panel types
+    - _Wymagania: 25.2_
+  - [x] 29.6 Utwórz skill `data-viz-best-practices`
+    - Plik: `.kiro/skills/data-viz-best-practices/SKILL.md`
+    - Treść: chart type selection, color accessibility, data-ink ratio, misleading prevention, storytelling
+    - _Wymagania: 25.3_
+  - [x] 29.7 Utwórz skill `api-docs-generator`
+    - Plik: `.kiro/skills/api-docs-generator/SKILL.md`
+    - Treść: OpenAPI/Swagger, Postman collections, API reference, SDK generation, playground
+    - _Wymagania: 26.1_
+  - [x] 29.8 Utwórz skill `api-versioning`
+    - Plik: `.kiro/skills/api-versioning/SKILL.md`
+    - Treść: URL versioning, header versioning, content negotiation, deprecation, migration, backward compat
+    - _Wymagania: 26.2_
+  - [x] 29.9 Utwórz skill `postman-patterns`
+    - Plik: `.kiro/skills/postman-patterns/SKILL.md`
+    - Treść: collection organization, environments, pre-request scripts, test scripts, Newman CI/CD
+    - _Wymagania: 26.3_
+  - [x] 29.10 Utwórz skill `docs-as-code`
+    - Plik: `.kiro/skills/docs-as-code/SKILL.md`
+    - Treść: Docusaurus, MkDocs, Sphinx, VitePress, automated API docs, versioned docs, search
+    - _Wymagania: 33.1_
+  - [x] 29.11 Utwórz skill `diagram-as-code`
+    - Plik: `.kiro/skills/diagram-as-code/SKILL.md`
+    - Treść: Mermaid, PlantUML, D2, Structurizr (C4), diagram embedding
+    - _Wymagania: 33.2_
+  - [x] 29.12 Utwórz skill `react-native-advanced`
+    - Plik: `.kiro/skills/react-native-advanced/SKILL.md`
+    - Treść: native modules, Hermes, Fabric, TurboModules, performance profiling, platform-specific
+    - _Wymagania: 34.1_
+  - [x] 29.13 Utwórz skill `app-store-optimization`
+    - Plik: `.kiro/skills/app-store-optimization/SKILL.md`
+    - Treść: ASO strategies, screenshots, description optimization, keywords, reviews, A/B testing
+    - _Wymagania: 34.2_
+  - [x] 29.14 Utwórz skill `mobile-ci-cd`
+    - Plik: `.kiro/skills/mobile-ci-cd/SKILL.md`
+    - Treść: Fastlane, EAS Build, code signing, TestFlight/Play Console, automated releases
+    - _Wymagania: 34.3_
+  - [x] 29.15 Utwórz skill `structured-logging`
+    - Plik: `.kiro/skills/structured-logging/SKILL.md`
+    - Treść: JSON logging, correlation IDs, log levels, ELK, CloudWatch Logs Insights, log-based alerting
+    - _Wymagania: 42.1_
+  - [x] 29.16 Utwórz skill `distributed-tracing`
+    - Plik: `.kiro/skills/distributed-tracing/SKILL.md`
+    - Treść: OpenTelemetry, Jaeger, AWS X-Ray, span design, context propagation, sampling, trace debugging
+    - _Wymagania: 42.2_
+  - [x] 29.17 Utwórz skill `email-systems`
+    - Plik: `.kiro/skills/email-systems/SKILL.md`
+    - Treść: SendGrid, AWS SES, Postmark, MJML, React Email, deliverability (SPF/DKIM/DMARC), bounce handling
+    - _Wymagania: 47.1_
+  - [x] 29.18 Utwórz skill `notification-systems`
+    - Plik: `.kiro/skills/notification-systems/SKILL.md`
+    - Treść: FCM, APNs, in-app, preferences, queuing, multi-channel orchestration
+    - _Wymagania: 47.2_
+  - [x] 29.19 Utwórz skill `file-processing`
+    - Plik: `.kiro/skills/file-processing/SKILL.md`
+    - Treść: CSV/Excel (pandas, Papa Parse), PDF (ReportLab, Puppeteer), image (Sharp, Pillow), upload patterns, format conversion
+    - _Wymagania: 48.1_
+  - [x] 29.20 Utwórz skill `etl-patterns`
+    - Plik: `.kiro/skills/etl-patterns/SKILL.md`
+    - Treść: ETL/ELT pipeline, batch (Spark, dbt), stream (Kafka Streams, Flink), data quality, idempotent, orchestration (Airflow, Dagster)
+    - _Wymagania: 48.2_
+  - [x] 29.21 Utwórz skill `auth-patterns-advanced`
+    - Plik: `.kiro/skills/auth-patterns-advanced/SKILL.md`
+    - Treść: all OAuth2 grants, SAML, passkeys/WebAuthn, magic link, social login, session management, token storage, multi-tenant
+    - _Wymagania: 49.1, 49.2_
+  - [x] 29.22 Utwórz skill `regex-master`
+    - Plik: `.kiro/skills/regex-master/SKILL.md`
+    - Treść: lookahead/lookbehind, named groups, backreferences, atomic groups, performance, cross-language, common recipes
+    - _Wymagania: 37.1_
+  - [x] 29.23 Utwórz skill `text-processing`
+    - Plik: `.kiro/skills/text-processing/SKILL.md`
+    - Treść: log parsing, CSV/TSV, structured text extraction, template engines (Jinja2, Handlebars), diffing/patching
+    - _Wymagania: 37.2_
+  - [x] 29.24 Utwórz skill `git-advanced`
+    - Plik: `.kiro/skills/git-advanced/SKILL.md`
+    - Treść: interactive rebase, bisect, cherry-pick, reflog, subtree/submodule, sparse checkout, hooks (husky), GPG signing
+    - _Wymagania: 38.1_
+  - [x] 29.25 Utwórz skill `monorepo-patterns`
+    - Plik: `.kiro/skills/monorepo-patterns/SKILL.md`
+    - Treść: Nx, Turborepo, Lerna, pnpm workspaces, shared packages, build caching, affected detection, changesets
+    - _Wymagania: 38.2_
+  - [x] 29.26 Utwórz skill `git-forensics`
+    - Plik: `.kiro/skills/git-forensics/SKILL.md`
+    - Treść: blame analysis, commit archaeology, code ownership, contribution stats, hotspot detection
+    - _Wymagania: 38.3_
+  - [x] 29.27 Utwórz manual steering files dla remaining skills
+    - `#regex` — regex pattern explanation, testing, optimization
+    - `#docs-init` — documentation site scaffolding per framework (docusaurus, mkdocs, vitepress)
+    - _Wymagania: 33.3, 37.3_
+  - [x] 29.28 Zaktualizuj `skill-activation-map.md` o remaining skills
+    - Dodaj: `**/locales/**`, `**/i18n/**`, `*.po` → i18n-patterns
+    - Dodaj: `**/dashboards/**`, `**/grafana/**` → dashboard-builder, grafana-as-code
+    - Dodaj: `**/openapi.*`, `**/swagger.*` → api-docs-generator
+    - Dodaj: `docs/**/*.md`, `docusaurus.config.*`, `mkdocs.yml` → docs-as-code
+    - Dodaj: `android/**`, `ios/**` (*.swift, *.m, *.java) → react-native-advanced
+    - Dodaj: `**/logging/**`, `**/tracing/**`, `**/observability/**` → structured-logging, distributed-tracing
+    - Dodaj: `**/email/**`, `**/notifications/**`, `**/mailers/**` → email-systems, notification-systems
+    - Dodaj: `**/etl/**`, `**/pipelines/**`, `**/data-processing/**` → etl-patterns
+    - Dodaj: `**/auth/**`, `**/login/**`, `**/session/**` → auth-patterns-advanced
+    - Dodaj: `nx.json`, `turbo.json`, `lerna.json`, `pnpm-workspace.yaml` → monorepo-patterns
+    - _Wymagania: 24.4, 25.4, 26.4, 33.4, 34.4, 38.4, 42.3, 47.3, 48.3, 49.3, 13.1_
+
+- [x] 30. Checkpoint — Weryfikacja remaining skills
+  - Sprawdź kompletność SKILL.md dla wszystkich nowych skills w tym zadaniu
+  - Sprawdź wpisy w index.md, skill-activation-map.md
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 31. Hooks — nowe automatyczne guardrails
+  - [x] 31.1 Utwórz hook `performance-budget-check`
+    - Plik: `.kiro/hooks/performance-budget-check.json`
+    - when: fileChange na `*.js`, `*.css`, `*.ts`
+    - then: askAgent — sprawdź szacowany rozmiar bundle, ostrzeż jeśli >250KB gzipped
+    - _Wymagania: 10.1_
+  - [x] 31.2 Utwórz hook `a11y-check`
+    - Plik: `.kiro/hooks/a11y-check.json`
+    - when: fileChange na `*.html`, `*.jsx`, `*.tsx`
+    - then: askAgent — sprawdź alt na img, aria-labels, semantyczny HTML
+    - _Wymagania: 10.2_
+  - [x] 31.3 Utwórz hook `api-contract-validation`
+    - Plik: `.kiro/hooks/api-contract-validation.json`
+    - when: fileChange na `*.yaml` (OpenAPI), route handlers
+    - then: askAgent — sprawdź spójność spec ↔ implementacja
+    - _Wymagania: 10.3_
+  - [x] 31.4 Utwórz hook `secret-scanning`
+    - Plik: `.kiro/hooks/secret-scanning.json`
+    - when: fileChange na dowolny plik
+    - then: askAgent — wykryj wzorce API keys, tokenów, haseł; blokuj przy krytycznych
+    - _Wymagania: 10.4, 10.7_
+  - [x] 31.5 Utwórz hook `dependency-freshness`
+    - Plik: `.kiro/hooks/dependency-freshness.json`
+    - when: fileChange na `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`
+    - then: askAgent — raportuj zależności >2 major versions behind
+    - _Wymagania: 10.5_
+  - [x] 31.6 Utwórz hook `todo-tracker`
+    - Plik: `.kiro/hooks/todo-tracker.json`
+    - when: fileChange na dowolny plik źródłowy
+    - then: askAgent — wyciągnij TODO/FIXME/HACK, utrzymuj listę
+    - _Wymagania: 10.6_
+  - [x] 31.7 Utwórz hook `ecosystem-validator`
+    - Plik: `.kiro/hooks/ecosystem-validator.json`
+    - when: fileChange na `.kiro/skills/**`, `.kiro/agents/**`, `.kiro/hooks/**`
+    - then: askAgent — waliduj strukturalną integralność komponentu
+    - _Wymagania: 15.3_
+  - [x] 31.8 Utwórz hook `ecosystem-self-doc`
+    - Plik: `.kiro/hooks/ecosystem-self-doc.json`
+    - when: fileChange na dowolny plik w `.kiro/`
+    - then: askAgent — przypomnienie o aktualizacji README.md i index.md
+    - _Wymagania: 51.4_
+
+- [x] 32. Cognitive Personas — 8 nowych person
+  - [x] 32.1 Utwórz steering file `#persona-ai-researcher`
+    - Plik: `.kiro/steering/persona-ai-researcher.md`
+    - inclusion: manual, aktywacja AI/ML Skills, ton analityczny, priorytet: eksperymentacja i metryki
+    - _Wymagania: 14.1_
+  - [x] 32.2 Utwórz steering file `#persona-ops-manager`
+    - Plik: `.kiro/steering/persona-ops-manager.md`
+    - inclusion: manual, aktywacja FC_Operations Skills, ton data-driven, priorytet: metryki, SLA, efektywność
+    - _Wymagania: 14.2_
+  - [x] 32.3 Utwórz steering file `#persona-content-creator`
+    - Plik: `.kiro/steering/persona-content-creator.md`
+    - inclusion: manual, aktywacja content creation Skills, ton kreatywny, priorytet: engagement, SEO
+    - _Wymagania: 14.3_
+  - [x] 32.4 Utwórz steering file `#persona-financial-controller`
+    - Plik: `.kiro/steering/persona-financial-controller.md`
+    - inclusion: manual, aktywacja financial Skills, ton precyzyjny, priorytet: accuracy, compliance, risk
+    - _Wymagania: 14.4_
+  - [x] 32.5 Utwórz steering file `#persona-devops-sre`
+    - Plik: `.kiro/steering/persona-devops-sre.md`
+    - inclusion: manual, aktywacja infrastructure/reliability Skills, ton incident-response, priorytet: uptime, monitoring
+    - _Wymagania: 14.5_
+  - [x] 32.6 Utwórz steering file `#persona-project-manager`
+    - Plik: `.kiro/steering/persona-project-manager.md`
+    - inclusion: manual, aktywacja PM Skills, ton delivery-focused, priorytet: timelines, risks, dependencies
+    - _Wymagania: 14.6_
+  - [x] 32.7 Utwórz steering file `#persona-kaizen-sensei`
+    - Plik: `.kiro/steering/persona-kaizen-sensei.md`
+    - inclusion: manual, aktywacja Lean/Kaizen Skills, ton CI, priorytet: waste elimination, root cause, measurable outcomes
+    - _Wymagania: 14.7_
+  - [x] 32.8 Utwórz steering file `#persona-mentor`
+    - Plik: `.kiro/steering/persona-mentor.md`
+    - inclusion: manual, aktywacja guided-mentor Agent, ton pedagogiczny, priorytet: step-by-step, understanding verification
+    - _Wymagania: 14.8_
+  - [x] 32.9 Upewnij się że każda persona ładuje persona-specific Skills i zachowuje bazowy język polski
+    - Każdy plik persona ma w treści instrukcję zachowania polskiego języka komunikacji
+    - _Wymagania: 14.9_
+
+- [x] 33. Knowledge Base — szablony, checklisty, referencje
+  - [x] 33.1 Utwórz szablony w `.kiro/knowledge/templates/`
+    - `pr-description.md` — szablon opisu Pull Request
+    - `adr.md` — Architecture Decision Record
+    - `rfc.md` — Request for Comments
+    - `postmortem.md` — szablon postmortem
+    - `one-on-one.md` — notatki z 1:1
+    - `sprint-review.md` — szablon sprint review
+    - `project-kickoff.md` — szablon kickoff projektu
+    - _Wymagania: 22.1_
+  - [x] 33.2 Utwórz checklisty w `.kiro/knowledge/checklists/`
+    - `production-deployment.md` — checklist deployment na produkcję
+    - `security-review.md` — checklist security review
+    - `code-review.md` — checklist code review
+    - `new-hire-onboarding.md` — checklist onboarding nowego pracownika
+    - `incident-response.md` — checklist incident response
+    - `release-management.md` — checklist release management
+    - _Wymagania: 22.2_
+  - [x] 33.3 Utwórz referencje w `.kiro/knowledge/references/`
+    - `http-status-codes.md` — quick-reference HTTP status codes
+    - `regex-patterns.md` — common regex patterns
+    - `git-commands.md` — Git commands cheat sheet
+    - `sql-joins.md` — SQL joins visual reference
+    - `design-patterns.md` — GoF design patterns summary
+    - `algorithm-complexity.md` — Big-O complexity reference
+    - _Wymagania: 22.3_
+  - [x] 33.4 Utwórz manual steering files dla knowledge base
+    - `#template` — load and customize template from knowledge base
+    - `#checklist` — load interactive checklist with progress tracking
+    - _Wymagania: 11.14, 11.15, 22.4, 22.5_
+
+- [x] 34. MCP Bridge Knowledge — skills i instrukcje kreacji
+  - [x] 34.1 Utwórz skill `mcp-bridge-creator`
+    - Plik: `.kiro/skills/mcp-bridge-creator/SKILL.md`
+    - Treść bazująca na analizie 10 istniejących bridge'ów (bmi, engage, fclm, outlook, policy, quicksuite, rainbow, rodeo, slack, shared)
+    - Architektura: Python entry point → httpx → MCP server stdio
+    - Templates per typ: REST (bmi/fclm/rodeo/rainbow), GraphQL (engage/policy), web scraping (quicksuite), messaging (slack/outlook)
+    - Konfiguracja: env vars, mcp.json, @app.list_tools(), @app.call_tool()
+    - Testowanie: test file pattern, manual testing workflow
+    - Troubleshooting: cookie expiration, CORS, SSO, timeouts, cookie size
+    - Referencja do shared utilities (cookie_refresher.py)
+    - Referencja do mcp.json format z przykładami
+    - _Wymagania: 12.1, 12.2, 12.3, 12.7, 12.8, 12.9_
+  - [x] 34.2 Utwórz skill `mcp-session-bridge-advanced`
+    - Plik: `.kiro/skills/mcp-session-bridge-advanced/SKILL.md`
+    - Treść: CookieRefresher (Playwright), JWT token refresh, Kerberos/SSO, rate limiting, retry, multi-site, cookie size management
+    - Rozszerzenie istniejącego mcp-session-bridge
+    - _Wymagania: 12.5_
+  - [x] 34.3 Utwórz manual steering file `#create-bridge`
+    - Plik: `.kiro/steering/create-bridge.md`
+    - inclusion: manual
+    - Step-by-step: 1) analyze API type, 2) choose template, 3) create Python entry point, 4) define tools, 5) configure env vars, 6) add to mcp.json (disabled=true), 7) write test file, 8) test with Kiro
+    - _Wymagania: 12.4_
+
+- [x] 35. Checkpoint — Weryfikacja hooks, personas, knowledge base, MCP bridge
+  - Sprawdź że wszystkie 8 hooks mają poprawny JSON format
+  - Sprawdź że wszystkie 8 personas mają poprawny YAML frontmatter (inclusion: manual)
+  - Sprawdź kompletność knowledge base (7 templates, 6 checklists, 6 references)
+  - Sprawdź kompletność MCP bridge skills
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+
+- [x] 36. Onboarding i Self-Documentation
+  - [x] 36.1 Utwórz manual steering file `#tour`
+    - Plik: `.kiro/steering/tour.md`
+    - inclusion: manual
+    - Interaktywny walkthrough ekosystemu: agenty, skills, hooks, komendy, personas — z przykładami
+    - _Wymagania: 23.1_
+  - [x] 36.2 Utwórz referencję `ecosystem-cheat-sheet.md`
+    - Plik: `.kiro/knowledge/references/ecosystem-cheat-sheet.md`
+    - Treść: wszystkie komendy # z opisami, personas, agenty z domenami, top 20 skills
+    - _Wymagania: 23.2_
+  - [x] 36.3 Utwórz manual steering file `#quickstart`
+    - Plik: `.kiro/steering/quickstart.md`
+    - inclusion: manual
+    - Domain-specific quick start (python, management, devops, security, content, etc.)
+    - _Wymagania: 23.3_
+  - [x] 36.4 Utwórz manual steering file `getting-started.md`
+    - Plik: `.kiro/steering/getting-started.md`
+    - inclusion: manual
+    - Wyjaśnienie 3-layer architecture, aktywacja skills, personas, komendy
+    - _Wymagania: 23.4_
+  - [x] 36.5 Utwórz manual steering file `#stats`
+    - Plik: `.kiro/steering/stats.md`
+    - inclusion: manual
+    - Real-time summary: total agents, skills, hooks, steering files, commands, personas, coverage by domain
+    - _Wymagania: 51.1_
+  - [x] 36.6 Utwórz manual steering file `#capabilities`
+    - Plik: `.kiro/steering/capabilities.md`
+    - inclusion: manual
+    - List capabilities per domain (python, management, security, etc.)
+    - _Wymagania: 51.2_
+  - [x] 36.7 Utwórz manual steering file `#what-can-you-do`
+    - Plik: `.kiro/steering/what-can-you-do.md`
+    - inclusion: manual
+    - Human-friendly overview organized by use case
+    - _Wymagania: 51.3_
+  - [x] 36.8 Utwórz steering file `ecosystem-stats.md`
+    - Plik: `.kiro/steering/ecosystem-stats.md`
+    - inclusion: manual
+    - Aktualne liczniki komponentów i coverage gaps per domena
+    - _Wymagania: 15.4_
+  - [x] 36.9 Utwórz manual steering file `#ecosystem-health`
+    - Plik: `.kiro/steering/ecosystem-health.md`
+    - inclusion: manual
+    - Walidacja: kompletność SKILL.md, agent→skill references, hook JSON, activation map orphans
+    - Generowanie remediation report przy wykryciu problemów
+    - _Wymagania: 15.1, 15.7_
+  - [x] 36.10 Utwórz manual steering file `#skill-test`
+    - Plik: `.kiro/steering/skill-test.md`
+    - inclusion: manual
+    - Walidacja konkretnego skill'a: SKILL.md format, tagi, cross-references
+    - _Wymagania: 15.2_
+
+- [x] 37. Integracja końcowa — aktualizacja plików integracyjnych
+  - [x] 37.1 Zaktualizuj `index.md` o WSZYSTKIE nowe komponenty
+    - Dodaj wszystkie 12 nowych agentów do sekcji Agents
+    - Dodaj wszystkie nowe skills do sekcji Skills (pogrupowane per domena)
+    - Dodaj wszystkie 8 nowych hooks do sekcji Hooks
+    - Dodaj wszystkie nowe steering files (auto + manual) do odpowiednich sekcji
+    - Dodaj 8 nowych personas do sekcji Personas
+    - Dodaj knowledge base items do sekcji Knowledge Base
+    - _Wymagania: 13.2_
+  - [x] 37.2 Zaktualizuj `rules-common.md` — finalna wersja Agent Delegation
+    - Upewnij się że lista delegacji zawiera WSZYSTKICH 26 agentów (14 istniejących + 12 nowych)
+    - Dodaj Holistic Integration Protocol update jeśli potrzebny
+    - _Wymagania: 1.13, 13.4_
+  - [x] 37.3 Zaktualizuj `skill-activation-map.md` — finalna konsolidacja
+    - Przejrzyj WSZYSTKIE nowe mapowania i upewnij się że nie ma duplikatów ani konfliktów
+    - Dodaj brakujące Context-Based Activation entries
+    - _Wymagania: 13.1_
+  - [x] 37.4 Zaktualizuj `README.md` z aktualnymi licznikami i listingami
+    - Zaktualizuj: liczbę agentów (14→26), skills (~125→~275), hooks (12→20), steering files (65→~115)
+    - Dodaj nowe domeny do opisu
+    - Zaktualizuj tabelę agentów o 12 nowych
+    - Zaktualizuj listę skills o nowe kategorie
+    - Zaktualizuj sekcję komend manualnych o ~50 nowych
+    - Dodaj sekcję Cognitive Personas (8 nowych)
+    - Dodaj sekcję Knowledge Base
+    - _Wymagania: 13.6_
+  - [x] 37.5 Zaloguj rozszerzenie w `.kiro/knowledge/lessons.md`
+    - Dodaj wpis z datą, opisem rozszerzenia, kluczowymi decyzjami i integration notes
+    - _Wymagania: 13.7_
+
+- [x] 38. Testy property-based (Python/Hypothesis) — walidacja spójności ekosystemu
+  - [x]* 38.1 Napisz test property-based: Property 1 — Walidacja formatu SKILL.md
+    - **Property 1: Wszystkie pliki SKILL.md mają poprawny format**
+    - Dla każdego pliku SKILL.md w `.kiro/skills/`: parsuj, sprawdź frontmatter (name, version, description, tags niepusta), sprawdź 4 sekcje (Kiedy używać, Instrukcje, Przykłady, Anty-wzorce)
+    - Plik testu: `tests/test_ecosystem_properties.py`
+    - Biblioteka: Hypothesis, minimum 100 iteracji
+    - **Validates: Requirements 2.11, 13.3**
+  - [x]* 38.2 Napisz test property-based: Property 2 — Integralność agentów
+    - **Property 2: Wszystkie agenty mają poprawną strukturę i referencje**
+    - Dla każdego YAML agenta: sprawdź pola (name, description, tools, system_prompt), sprawdź że system_prompt referencjonuje ≥2 istniejące skills, sprawdź obecność w rules-common.md i index.md
+    - **Validates: Requirements 1.13, 1.14, 13.4**
+  - [x]* 38.3 Napisz test property-based: Property 3 — Spójność cross-referencji
+    - **Property 3: Wszystkie komponenty są zarejestrowane w index.md**
+    - Dla każdego komponentu (skill, agent, hook, steering): sprawdź obecność w index.md; dla skills z file patterns: sprawdź mapowanie w skill-activation-map.md
+    - **Validates: Requirements 2.12, 11.17, 13.1, 13.2**
+  - [x]* 38.4 Napisz test property-based: Property 4 — Frontmatter auto-loading steering files
+    - **Property 4: Wszystkie auto steering files mają poprawny frontmatter**
+    - Dla każdego steering file z inclusion: auto: sprawdź YAML frontmatter (inclusion="auto", description niepusty, globs niepusty)
+    - **Validates: Requirements 11.18**
+  - [x]* 38.5 Napisz test property-based: Property 5 — Unikalność nazw komponentów
+    - **Property 5: Żadne dwa komponenty nie mają tej samej nazwy**
+    - Zbierz wszystkie nazwy (skills, agents, hooks, steering files), sprawdź unikalność
+    - **Validates: Requirements 13.8**
+  - [x]* 38.6 Napisz test property-based: Property 6 — Round-trip SKILL.md (parse → print → parse)
+    - **Property 6: Serializacja i deserializacja SKILL.md nie traci danych**
+    - Generuj losowe SkillStructure (Hypothesis strategies), print → parse → porównaj z oryginałem
+    - Wymaga implementacji parseSkillMd() i printSkillMd() w Python
+    - **Validates: Requirements 15.5, 15.6**
+  - [x]* 38.7 Napisz test property-based: Property 7 — Spójność liczników README
+    - **Property 7: Liczby w README.md odpowiadają rzeczywistej liczbie plików**
+    - Policz pliki per typ (agents, skills, hooks, steering), porównaj z liczbami w README.md
+    - **Validates: Requirements 13.6**
+
+- [x] 39. Finalny checkpoint — Pełna walidacja ekosystemu
+  - Uruchom wszystkie testy property-based (`pytest tests/test_ecosystem_properties.py`)
+  - Sprawdź że WSZYSTKIE 63 wymagania mają pokrycie w zadaniach
+  - Sprawdź spójność: index.md, skill-activation-map.md, rules-common.md, README.md
+  - Sprawdź że nie ma naming conflicts między nowymi i istniejącymi komponentami
+  - Zapytaj użytkownika jeśli pojawią się pytania.
+
+## Uwagi
+
+- Zadania oznaczone `*` są opcjonalne i mogą być pominięte dla szybszego MVP
+- Każde zadanie referencjonuje konkretne wymagania dla traceability
+- Checkpointy zapewniają inkrementalną walidację
+- Testy property-based walidują uniwersalne właściwości poprawności ekosystemu
+- Testy jednostkowe walidują konkretne przykłady i edge cases
+- Wszystkie deliverables to pliki konfiguracyjne/dokumentacyjne (YAML, SKILL.md, JSON, Markdown) — brak kodu aplikacyjnego
+- Język testów: Python (Hypothesis) — zgodnie z design.md

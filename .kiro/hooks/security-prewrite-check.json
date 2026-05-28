@@ -1,0 +1,13 @@
+{
+  "name": "Security Pre-Write Check",
+  "version": "1.0.0",
+  "description": "Sprawdza bezpieczeństwo przed każdą operacją zapisu: brak hardcoded credentials, SQL injection, walidacja inputu",
+  "when": {
+    "type": "preToolUse",
+    "toolTypes": ["write"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Before writing this file, verify: 1) No hardcoded secrets (API keys, passwords, tokens), 2) No SQL injection vulnerabilities (use parameterized queries), 3) Input validation present at boundaries, 4) No sensitive data in logs. If any issue found, warn the user and suggest a fix."
+  }
+}

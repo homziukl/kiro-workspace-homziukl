@@ -1,0 +1,13 @@
+{
+  "name": "Ecosystem Self-Documentation",
+  "version": "1.0.0",
+  "description": "Przypomina o aktualizacji README.md i index.md po zmianach w ekosystemie .kiro/",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/**"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in the .kiro/ ecosystem was modified. Remind the user to keep documentation in sync: 1) If a new skill/agent/hook/steering file was added — check if it's registered in .kiro/steering/index.md, 2) If a skill was added — check if skill-activation-map.md has the corresponding file pattern mapping, 3) If an agent was added — check if rules-common.md has the delegation entry, 4) Check if README.md component counts are still accurate. Only mention items that are actually missing — don't repeat if everything is already in sync."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "primary": "ts",
+  "secondary": [
+    "js",
+    "py"
+  ],
+  "lastUpdated": "2026-05-23T23:09:17.081Z",
+  "stats": {
+    "js": 187,
+    "py": 165,
+    "ts": 580,
+    "tsx": 122
+  },
+  "ignoredPatterns": [
+    "node_modules/**",
+    "**/dist/**",
+    "**/.venv/**",
+    "**/__pycache__/**",
+    "**/.git/**"
+  ]
+}

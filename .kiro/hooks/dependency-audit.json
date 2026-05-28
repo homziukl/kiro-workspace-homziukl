@@ -1,0 +1,13 @@
+{
+  "name": "Dependency Audit",
+  "version": "1.0.0",
+  "description": "Sprawdza bezpieczeństwo nowych zależności po modyfikacji plików dependency",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["**/package.json", "**/requirements*.txt", "**/go.mod", "**/pyproject.toml"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A dependency file was modified. Check: 1) Are new dependencies justified? 2) Are versions pinned (not using latest/*)? 3) Check for known vulnerabilities (suggest npm audit / pip-audit / govulncheck). 4) Check license compatibility. 5) Watch for typosquatting (similar package names)."
+  }
+}

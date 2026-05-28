@@ -1,0 +1,13 @@
+{
+  "name": "Type Check on Save",
+  "version": "1.0.0",
+  "description": "Sprawdza typy po edycji plików TypeScript. Wymaga: typescript (npm install -D typescript)",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["*.ts", "*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "TypeScript file was edited. Check for type errors using getDiagnostics. If there are type errors, suggest fixes. If tsconfig.json is not configured with strict mode, recommend enabling it."
+  }
+}

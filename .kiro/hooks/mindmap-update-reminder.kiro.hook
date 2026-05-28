@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Aktualizacja Mapy Myśli",
+  "description": "Po zakończeniu zadania z spec, przypomina o aktualizacji mapy myśli o nowe elementy projektu",
+  "version": "1",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Zadanie zostało ukończone. Sprawdź czy dodano nowe pliki, komponenty lub funkcjonalności. Jeśli tak, zaproponuj użytkownikowi aktualizację mapy myśli (mapa-mysli/) o nowe węzły reprezentujące dodane elementy. Podaj konkretne nazwy węzłów do dodania."
+  }
+}

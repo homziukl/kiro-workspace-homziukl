@@ -1,0 +1,13 @@
+{
+  "name": "Migration Safety Check",
+  "version": "1.0.0",
+  "description": "Sprawdza bezpieczeństwo migracji bazy danych po utworzeniu pliku migracji",
+  "when": {
+    "type": "fileCreated",
+    "patterns": ["**/migrations/**", "**/migrate/**"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A new migration file was created. Review it for safety: 1) Adding NOT NULL columns without default value (dangerous), 2) Dropping columns (should be done in two steps), 3) Renaming columns (use add+copy+drop pattern), 4) Large table operations without CONCURRENTLY, 5) Missing rollback/down migration. Suggest fixes for any issues."
+  }
+}

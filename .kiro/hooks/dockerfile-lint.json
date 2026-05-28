@@ -1,0 +1,13 @@
+{
+  "name": "Dockerfile Lint",
+  "version": "1.0.0",
+  "description": "Sprawdza Dockerfile po edycji. Wymaga: hadolint (brew install hadolint / scoop install hadolint)",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["**/Dockerfile*"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Dockerfile was edited. Review it for: 1) Running as root (should use USER), 2) Using latest tag (should pin version), 3) Missing .dockerignore, 4) Inefficient layer ordering (COPY package*.json before source), 5) Missing health check. If hadolint is installed, suggest running it. Otherwise provide manual review."
+  }
+}

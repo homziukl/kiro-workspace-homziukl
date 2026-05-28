@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "name": "g-boss: Sync to GitHub on agent stop",
+  "description": "DISABLED 2026-04-29 per user request. Hook was running after every Kiro answer and making it unclear whether the agent had finished or was still working. Auto-sync still runs via fileEdited (for *.md) and postTaskExecution hooks, plus manual 'g-boss: Sync to GitHub now' via command palette.",
+  "version": "1",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "powershell -ExecutionPolicy Bypass -File g-boss-mvp/scripts/sync-to-github.ps1",
+    "timeout": 120
+  }
+}

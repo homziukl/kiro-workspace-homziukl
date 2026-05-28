@@ -1,0 +1,21 @@
+{
+  "enabled": false,
+  "name": "g-boss: Sync docs to GitHub on edit",
+  "description": "DISABLED 2026-05-06 per user request. The fileEdited hook was firing on every single .md save during intensive docs/runbooks/ADR sessions, and its stdout (sync-to-github: nothing to sync / Exit Code: 0) was mixing into the chat stream after each agent reply, making it look like the agent had been interrupted mid-work. Auto-sync still covers real commit points via postTaskExecution (task-complete hook) + manual userTriggered hook from the command palette (gboss-sync-now).",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "g-boss-mvp/**/*.md",
+      "g-boss-mvp/docs/**/*.md",
+      "g-boss-mvp/README.md",
+      "g-boss-mvp/docs/adr/**/*.md",
+      "g-boss-mvp/docs/runbooks/**/*.md"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "powershell -ExecutionPolicy Bypass -File g-boss-mvp/scripts/sync-to-github.ps1",
+    "timeout": 90
+  }
+}

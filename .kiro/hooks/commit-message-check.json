@@ -1,0 +1,13 @@
+{
+  "name": "Commit Message Check",
+  "version": "1.0.0",
+  "description": "Weryfikuje format conventional commits przed operacją git commit",
+  "when": {
+    "type": "preToolUse",
+    "toolTypes": ["shell"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "If this is a git commit operation, verify the commit message follows conventional commits format: '<type>: <description>' where type is one of: feat, fix, refactor, docs, test, chore, perf, ci. Description should be in imperative mood, max 72 characters. If the message doesn't follow this format, suggest a corrected version."
+  }
+}

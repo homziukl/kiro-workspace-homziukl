@@ -1,0 +1,13 @@
+{
+  "name": "Dependency Freshness",
+  "version": "1.0.0",
+  "description": "Raportuje zależności >2 major versions behind po edycji plików manifestu",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["package.json", "requirements.txt", "go.mod", "Cargo.toml", "pyproject.toml", "Gemfile", "pom.xml", "build.gradle"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the dependency manifest for freshness issues: 1) Identify dependencies that are likely >2 major versions behind their latest release, 2) Flag dependencies with known security vulnerabilities (check for common CVE-affected packages), 3) Identify deprecated packages that should be replaced, 4) Check for pinned versions that prevent security patches, 5) Look for duplicate dependencies or conflicting version ranges. For each outdated dependency, suggest the recommended upgrade path and note any breaking changes to watch for."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "TODO Tracker",
+  "version": "1.0.0",
+  "description": "Wyciąga TODO/FIXME/HACK z edytowanych plików źródłowych i utrzymuje listę",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["*.js", "*.ts", "*.jsx", "*.tsx", "*.py", "*.go", "*.rs", "*.java", "*.kt", "*.rb", "*.cpp", "*.c", "*.swift"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Scan this file for TODO, FIXME, HACK, XXX, and WARN comments. For each found: 1) Extract the full comment text, 2) Note the file path and line number, 3) Classify priority: FIXME/HACK = high, TODO = medium, NOTE = low, 4) Check if the TODO has an owner or ticket reference (e.g., TODO(john): or TODO #123), 5) Flag TODOs without owners or ticket references. Provide a summary of all found items. If new TODOs were added in this edit, remind the user to add a ticket reference or owner."
+  }
+}

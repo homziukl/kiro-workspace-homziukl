@@ -1,0 +1,13 @@
+{
+  "name": "Env File Protection",
+  "version": "1.0.0",
+  "description": "Blokuje próby dodania plików .env do git lub logowania ich zawartości",
+  "when": {
+    "type": "preToolUse",
+    "toolTypes": ["write", "shell"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check if this operation involves .env files or environment secrets. If the operation would: 1) Add .env to git (git add .env), 2) Log/print .env contents, 3) Write secrets to non-.env files, then BLOCK the operation and explain why. Suggest using environment variables or a secret manager instead."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Senior Dev: DoD Session Audit (agentStop)",
+  "description": "Po zakończeniu odpowiedzi agenta (agentStop) weryfikuje automatycznie czy substantial code changes w tej sesji mają udokumentowane dowody DoD (build, testy, lint). Trzecia warstwa w trio: postToolUse (po write) + preTaskExecution (przed taskiem) + agentStop (na koniec sesji). Razem pokrywają każdy etap pracy.",
+  "version": "1",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "SESSION AUDIT — agent session ended. Run the senior-dev.md → Skill 3 (Definition of Done) audit automatically.\n\nScan this session's tool calls (fsWrite, strReplace, fsAppend, semanticRename, smartRelocate) and classify each:\n\n1. CODE CHANGES (require DoD): writes to source files outside documentation/config/hooks/steering\n   Production code paths include: src/**, apps/**/src/**, packages/**/src/**, lib/**, app/**,\n   and any *.ts, *.tsx, *.js, *.jsx, *.py, *.go, *.rs, *.java, *.rb, *.php, *.cs, *.kt, *.swift\n   NOT: *.md, *.json (config), .kiro/**, docs/**, G-BOSS/**, .vscode/**, .github/**, *.yaml (config), *.yml (config)\n\n2. NON-CODE CHANGES (skip DoD): documentation, specs, steering, hooks, settings, knowledge\n\nIF code changes happened and DoD evidence is missing:\n→ Post a FINAL SESSION REPORT at the end of your reply with:\n  * \"⚠️ DoD Audit Failed\"\n  * List of code files modified without corresponding build/test/lint evidence\n  * Recommendation to user: \"Run `pnpm run verify` / equivalent before marking any related task [x]\"\n→ Do NOT re-do the work — just surface the gap clearly.\n\nIF code changes happened and DoD evidence IS in conversation:\n→ Post a compact \"✅ DoD Audit Passed\" with:\n  * Files changed\n  * Verification commands run and their outcomes\n  * Any new tech debt logged to suggestions.md\n\nIF only non-code changes happened:\n→ Skip audit. No output needed (don't pollute the response).\n\nThis is a passive auditor, not a blocker. It exists because preTaskExecution fires only on spec tasks, postToolUse fires per-write (too noisy to aggregate), and ad-hoc refactor/exploration sessions outside the spec runner would otherwise escape DoD coverage. agentStop closes that loop.\n\nAppend this report AFTER your main reply, not instead of it."
+  }
+}

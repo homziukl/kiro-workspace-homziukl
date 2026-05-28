@@ -1,0 +1,13 @@
+{
+  "name": "Performance Budget Check",
+  "version": "1.0.0",
+  "description": "Sprawdza szacowany rozmiar bundle po edycji plików JS/CSS/TS — ostrzega jeśli >250KB gzipped",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["*.js", "*.css", "*.ts"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "After this file change, estimate the impact on bundle size. Check for: 1) Large library imports that could be tree-shaken or replaced with lighter alternatives, 2) Inline large data/assets that should be lazy-loaded, 3) Duplicated code that increases bundle size, 4) CSS that could be purged or optimized. Warn if estimated bundle contribution exceeds 250KB gzipped. Suggest code-splitting, dynamic imports, or lighter alternatives if budget is exceeded."
+  }
+}

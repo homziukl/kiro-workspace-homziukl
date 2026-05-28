@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "G-BOSS: Verify migration after task completes",
+  "description": "Runs the 3-layer verify-migration script after every spec task completion. Layer 1 always runs (migration sync, schema lint, types drift, git clean, origin sync). Layer 2 structural smoke test is enabled. Layer 3 property tests are opt-in per task (enable with -PropertyTest on manual runs).",
+  "version": "1.0.0",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File g-boss-mvp/scripts/verify-migration.ps1 -SmokeTest"
+  }
+}

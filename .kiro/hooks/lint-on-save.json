@@ -1,0 +1,13 @@
+{
+  "name": "Lint on Save",
+  "version": "1.0.0",
+  "description": "Uruchamia linter po edycji plików TS/JS/Python. Wymaga: eslint (npm), ruff (pip install ruff)",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["*.ts", "*.tsx", "*.js", "*.jsx", "*.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The file was just edited. Run the appropriate linter: for .ts/.tsx/.js/.jsx files run 'npx eslint --fix' (if eslint is configured), for .py files run 'ruff check --fix'. Report any issues found. If the linter is not installed, suggest installation instructions."
+  }
+}

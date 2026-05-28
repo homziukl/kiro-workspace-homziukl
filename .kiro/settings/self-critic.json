@@ -1,0 +1,15 @@
+{
+  "defaultStrictness": "balanced",
+  "outputTypesEnabled": ["code", "spec", "business_doc", "plan", "reasoning", "mixed"],
+  "additionalHighRiskPaths": [],
+  "disabledTags": [],
+  "lessonsAutoPropose": true,
+  "tokenLooksLikeAction": false,
+  "additionalArchivePaths": [],
+  "defaultLanguageConvention": "ts",
+  "archiveSizeMonitoring": {
+    "enabled": true,
+    "warnThresholdMb": 50,
+    "errorThresholdMb": 200
+  }
+}

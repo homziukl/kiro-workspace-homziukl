@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Senior Dev: DoD Gate (block next task without evidence)",
+  "description": "Przed rozpoczęciem nowego spec taska wymusza twardą weryfikację, że poprzedni task przeszedł Definition of Done (build log, test results, lint). Blokuje 'ciche odhaczenie' [x] w tasks.md bez dowodów. Komplement do senior-dev-dod-reminder (który działa po write) — ten działa przed startem kolejnego taska.",
+  "version": "1",
+  "when": {
+    "type": "preTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "HARD GATE — before starting this task, enforce senior-dev.md → Skill 3 (Definition of Done) on the PREVIOUS task.\n\nScan the most recent completed task(s) in the active tasks.md file (items marked [x] since last pre-task check). For each one, verify that the conversation history contains evidence:\n\nREQUIRED EVIDENCE (all four must be present for code tasks):\n1. Build log fragment — actual output of build/compile command (e.g. `npm run build`, `go build`, `cargo build`, `poetry run pytest --collect-only`). NOT a summary, NOT \"looks good\".\n2. Test results — per-file PASS/FAIL count or test output, not \"tests pass\".\n3. Lint/type-check status — explicit statement \"0 new warnings\" or the actual count.\n4. No leftover debug output — confirmation that console.log / print / debugger were not left in production code.\n\nEXCEPTIONS (DoD does not apply, proceed without evidence):\n- Task was pure documentation (only .md files in scope)\n- Task was pure spec/planning (only requirements.md, design.md, tasks.md, steering files)\n- Task was purely hook/config edits (.kiro/hooks/, .kiro/settings/)\n- Task was explicitly marked as \"research only\" or \"planning only\"\n\nIF EVIDENCE IS MISSING for a recent code task marked [x]:\n→ DO NOT proceed with the new task.\n→ Tell the user which task is missing which piece of evidence.\n→ Offer two options: (a) run verification now and report back, (b) explicitly confirm \"skip DoD for task X because reason Y\" — user must type it, you don't assume.\n\nIF EVIDENCE IS PRESENT or the EXCEPTIONS apply:\n→ Proceed with the new task normally. Start with Skill 7 (pre-flight check) and Skill 5 (router — classify work type).\n\nRule (from senior-dev.md Skill 2): \"'Później' nie istnieje. Test musi powstać w tym samym etapie co implementacja.\""
+  }
+}

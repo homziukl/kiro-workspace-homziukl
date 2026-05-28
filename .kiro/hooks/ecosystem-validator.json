@@ -1,0 +1,13 @@
+{
+  "name": "Ecosystem Validator",
+  "version": "1.0.0",
+  "description": "Waliduje strukturalną integralność komponentów ekosystemu Kiro po edycji",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [".kiro/skills/**", ".kiro/agents/**", ".kiro/hooks/**"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Validate the structural integrity of this ecosystem component: For SKILL.md files: 1) Check YAML frontmatter has name, version, description, tags, 2) Verify 4 required sections exist (Kiedy używać/When to use, Instrukcje/Instructions, Przykłady/Examples, Anty-wzorce/Anti-patterns), 3) Check tags are non-empty. For Agent YAML files: 1) Check required fields (name, description, tools, system_prompt), 2) Verify referenced skills exist in .kiro/skills/. For Hook JSON files: 1) Validate JSON syntax, 2) Check required fields (name, version, description, when, then), 3) Verify when.type is valid. Report any structural issues with specific fixes."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Post Task Summary",
+  "version": "1.0.0",
+  "description": "Generuje krótkie podsumowanie po zakończeniu task execution",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "The task has been completed. Generate a brief summary: 1) What was done, 2) Files modified/created, 3) Any issues encountered, 4) Suggested next steps. Keep it concise (3-5 sentences max)."
+  }
+}

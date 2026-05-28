@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Self Critic: Pre-Response Nudge",
+  "description": "Po zakończeniu sesji przypomina o Self_Critic Critic_Block (Req 8.1, 8.3). Tryb nudge — agent sam ocenia czy ostatnia odpowiedź była nietrywialna i czy zawierała Critic_Block. NIE duplikuje senior-dev-dod-* (te dotyczą evidence po zmianie kodu) ani security-prewrite-check (ten dotyczy prewrite secret scan).",
+  "version": "1",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Self_Critic agentStop nudge — sprawdź ostatnią odpowiedź w tej sesji.\n\n1. Czy ostatnia odpowiedź jest nietrywialna w rozumieniu Triviality_Detector (zob. design.md §3.1)? Jeśli spełnia którykolwiek z warunków:\n   - >60 słów po stripped markdown,\n   - zawiera blok ```<lang>``` z lang ∈ {ts,tsx,js,jsx,py,go,java,rs,cpp,kt,kts,swift,rb,sh,ps1,sql,json,yaml,yml,toml,dockerfile},\n   - była towarzyszona modyfikacją pliku (fs_write/str_replace/fs_append/smartRelocate w execution log),\n   - ma >1 KROK_LOGICZNY (zdanie ≥4 słów z czasownikiem osobowym lub końcówką fleksyjną),\n   → odpowiedź jest nietrywialna i WYMAGA Critic_Block.\n\n2. Sprawdź czy ostatnia odpowiedź zawiera sekcję `## 🔍 Self-Critic Review` ZE wszystkimi polami wymaganymi dla aktualnego Strictness_Level (zob. self-critic.md → embedded defaults; default `balanced` = Sense check + Correctness + Gaps & edge cases + Quality level + Alternative considered + Confidence).\n\n3. Sprawdź czy w komentarzu HTML jest <!-- self-critic: skipped (trivial response) --> jeśli ją pominięto z powodu trywialności (Req 11.1). Inne powody pominięcia (parse error, config invalid) mają swoje własne komentarze HTML.\n\nIF nietrywialne BUT brak Critic_Block AND brak HTML comment → następna odpowiedź agenta SHALL zacząć się od krótkiego retroaktywnego Critic_Block o ostatniej zmianie i kontynuować normalnie. Format Critic_Block dokładnie jak w design.md §3.2 dla resolved Strictness_Level.\n\nIF Critic_Block obecny → OK, kontynuuj normalnie.\n\nIF skipped (trivial) z prawidłowym HTML comment → OK, kontynuuj normalnie.\n\nNOTE: ten hook fokusuje się WYŁĄCZNIE na Critic_Block. DoD evidence jest egzekwowane przez senior-dev-dod-* hooki (które działają niezależnie). TDD jest egzekwowane przez tdd-guard.json. Security prewrite jest egzekwowany przez security-prewrite-check.json. NIE duplikuj ich w tej weryfikacji."
+  }
+}

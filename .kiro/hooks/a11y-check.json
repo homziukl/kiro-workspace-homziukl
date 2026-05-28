@@ -1,0 +1,13 @@
+{
+  "name": "Accessibility Check",
+  "version": "1.0.0",
+  "description": "Sprawdza dostępność (a11y) w plikach HTML/JSX/TSX — alt na img, aria-labels, semantyczny HTML",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["*.html", "*.jsx", "*.tsx"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review this file for accessibility (a11y) issues: 1) All <img> tags must have meaningful alt attributes (not empty or generic), 2) Interactive elements (buttons, links, inputs) must have accessible labels (aria-label, aria-labelledby, or visible text), 3) Use semantic HTML elements (<nav>, <main>, <section>, <header>, <footer>) instead of generic <div>, 4) Form inputs must have associated <label> elements, 5) Color contrast must meet WCAG 2.1 AA (4.5:1 for text), 6) Focus management for modals and dynamic content. Report any violations with specific fixes."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "g-boss: Sync to GitHub now",
+  "description": "Manual trigger to sync g-boss-mvp workspace to GitHub. Use when you want to push between agent interactions without waiting for agent stop.",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "powershell -ExecutionPolicy Bypass -File g-boss-mvp/scripts/sync-to-github.ps1",
+    "timeout": 120
+  }
+}

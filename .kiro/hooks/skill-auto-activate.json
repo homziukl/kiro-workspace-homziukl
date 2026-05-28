@@ -1,0 +1,13 @@
+{
+  "name": "Skill Auto-Activate",
+  "version": "1.0.0",
+  "description": "Sugeruje aktywację odpowiedniego skilla na podstawie edytowanego pliku",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["**/*.go", "**/*.py", "**/*.java", "**/*.kt", "**/*.cpp", "**/*.hpp", "**/Dockerfile*", "**/docker-compose*", "**/*.tf"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file was edited. Based on the file type, consider activating relevant skills from the skill-activation-map: .go files → golang-patterns/golang-testing, .py files → python-patterns/python-testing (+ django-* if manage.py exists), .java/.kt → springboot-patterns/java-coding-standards, .cpp/.hpp → cpp-coding-standards/cpp-testing, Dockerfile → docker-patterns, .tf → terraform steering. Only mention skills if they would be genuinely helpful for the current task."
+  }
+}

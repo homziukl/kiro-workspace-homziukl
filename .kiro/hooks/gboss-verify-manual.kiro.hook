@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "G-BOSS: Verify migration NOW",
+  "description": "Manually trigger the 3-layer verification script (Layer 1 + Layer 2 smoke test). Use from the Kiro command palette whenever you want a fresh status check on migrations, schema lint, type drift, git cleanliness and origin sync. Also surfaces any tables, triggers or policies declared in the latest migration file that are missing on the remote.",
+  "version": "1.0.0",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File g-boss-mvp/scripts/verify-migration.ps1 -SmokeTest"
+  }
+}

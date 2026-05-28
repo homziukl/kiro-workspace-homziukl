@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Senior Dev: DoD Reminder",
+  "description": "Po każdej operacji write przypomina o Definition of Done ze Skill 3 pliku senior-dev.md — build, testy, lint, brak debug output. Działa w trybie 'nudge' tzn. agent ma rozpoznać czy zakończył większe zadanie (wtedy DoD obowiązuje) czy tylko drobną edycję (wtedy wystarczy adnotacja).",
+  "version": "1",
+  "when": {
+    "type": "postToolUse",
+    "toolTypes": [
+      "write"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A write operation just completed. Check against senior-dev.md → Skill 3 (Definition of Done):\n\nFAST-SKIP (no DoD needed, just continue):\n- File is a .md (documentation, specs, steering, knowledge)\n- File is under .kiro/ (hooks, settings, agents, skills config)\n- File is under docs/, G-BOSS/, .vscode/, .github/, or other non-code dirs\n- File is a config with no runtime impact (.gitignore, .editorconfig, .prettierignore)\n- Change was a single-line edit (typo, comment, reformat)\n\nDoD APPLIES (substantial code change: new function, refactor, feature work, bugfix in source):\n   - [ ] Build/compile passes (paste actual terminal log fragment, not \"looks good\")\n   - [ ] Tests of modified files are GREEN (paste PASS/FAIL per file)\n   - [ ] Linter/type-check has NO NEW warnings (vs pre-change baseline)\n   - [ ] No leftover console.log / print / debugger in production code\n\nIF you cannot run build/tests (missing runtime, env constraints) — SAY SO EXPLICITLY in your next response, don't silently skip.\n\nRule (from senior-dev.md Skill 2): \"Wyglądający poprawnie kod nie jest dowodem. Deklaracji nie akceptuję — żądam logu z uruchomienia.\"\n\nDo NOT mark any tasks.md item as [x] until DoD is satisfied with evidence. If this write WAS the [x] edit in tasks.md and DoD evidence is missing in conversation history — revert it and ask user to run verification first."
+  }
+}

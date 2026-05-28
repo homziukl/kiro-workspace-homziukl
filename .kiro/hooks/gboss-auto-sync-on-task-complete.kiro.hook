@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "name": "g-boss: Sync to GitHub when task completes",
+  "description": "DISABLED 2026-05-06 per user request. The postTaskExecution hook was firing every time the agent checked a [x] box in tasks.md and its stdout (sync-to-github: nothing to sync / Exit Code: 0) was mixing into the chat stream, making the agent look interrupted. All three auto-sync triggers (agentStop, fileEdited on md, postTaskExecution) are now off. The only remaining path is the userTriggered 'g-boss: Sync to GitHub now' from the command palette + explicit git commit/push from the agent shell.",
+  "version": "1",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "powershell -ExecutionPolicy Bypass -File g-boss-mvp/scripts/sync-to-github.ps1",
+    "timeout": 120
+  }
+}

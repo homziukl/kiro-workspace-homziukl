@@ -1,0 +1,13 @@
+{
+  "name": "TDD Guard",
+  "version": "1.0.0",
+  "description": "Sprawdza czy zmiana w pliku źródłowym ma odpowiadający test",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.py", "src/**/*.go"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file was edited. Check if there is a corresponding test file (e.g., file.test.ts, test_file.py, file_test.go). If no test exists, remind the user to write tests following TDD methodology (write test first, then implement). Suggest what tests should cover."
+  }
+}

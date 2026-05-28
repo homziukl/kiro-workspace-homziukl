@@ -1,0 +1,13 @@
+{
+  "name": "API Contract Validation",
+  "version": "1.0.0",
+  "description": "Sprawdza spójność specyfikacji OpenAPI z implementacją route handlerów",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["*.yaml", "*.yml", "**/routes/**", "**/controllers/**", "**/handlers/**"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Check API contract consistency: 1) If an OpenAPI/Swagger spec was edited, verify that all defined endpoints have corresponding route handlers in the codebase, 2) If a route handler was edited, verify it matches the OpenAPI spec (method, path, request/response schema, status codes), 3) Check that request validation matches the spec (required fields, types, formats), 4) Verify error responses follow the documented error schema, 5) Flag any undocumented endpoints or spec-implementation mismatches. Suggest fixes for any inconsistencies found."
+  }
+}
